@@ -1,0 +1,3273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A-Z侦探学院 | 完整单词学习游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #1a252f;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --click-color: #ffeb3b; /* 点击后的黄色 */
+            --pair-color-1: #ff6b6b; /* 红色 */
+            --pair-color-2: #4ecdc4; /* 蓝色 */
+            --pair-color-3: #95e77e; /* 绿色 */
+            --pair-color-4: #ff9ff3; /* 粉色 */
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--dark-color) 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--secondary-color);
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+        }
+        
+        .logo span {
+            color: var(--secondary-color);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .rank-badge {
+            background-color: var(--warning-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .points {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        /* 主内容区域 */
+        .main-content {
+            display: flex;
+            margin-top: 30px;
+            gap: 30px;
+        }
+        
+        /* 侧边栏 - 章节导航 */
+        .sidebar {
+            flex: 0 0 320px;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 20px;
+            height: fit-content;
+            max-height: 800px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--secondary-color);
+        }
+        
+        .chapters-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .chapter-item {
+            background-color: var(--light-color);
+            border-radius: 8px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+        }
+        
+        .chapter-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chapter-item.active {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .chapter-item.completed {
+            background-color: var(--success-color);
+            color: white;
+        }
+        
+        .chapter-title {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .chapter-status {
+            font-size: 0.7rem;
+            opacity: 0.9;
+        }
+        
+        /* 游戏内容区域 */
+        .game-area {
+            flex: 1;
+            background-color: var(--card-bg);
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+            padding: 30px;
+            min-height: 700px;
+        }
+        
+        .case-header {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light-color);
+        }
+        
+        .case-title {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .case-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .difficulty-badge {
+            display: inline-block;
+            background-color: var(--warning-color);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+        
+        /* 游戏模型标签页 */
+        .game-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .tab:hover {
+            color: var(--secondary-color);
+        }
+        
+        .tab.active {
+            color: var(--secondary-color);
+            border-bottom-color: var(--secondary-color);
+            font-weight: bold;
+        }
+        
+        /* 游戏内容卡片 */
+        .game-card {
+            background-color: #f9f9f9;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+        }
+        
+        .game-card h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .game-card h3 i {
+            color: var(--secondary-color);
+        }
+        
+        .game-instruction {
+            color: #555;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        
+        /* 单词卡片样式 */
+        .word-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .word-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.08);
+            border-left: 4px solid var(--secondary-color);
+            transition: transform 0.3s ease;
+        }
+        
+        .word-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .word-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+        
+        .word {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .phonetic {
+            color: #666;
+            font-style: italic;
+            margin-bottom: 5px;
+        }
+        
+        .pos {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .meaning {
+            color: #555;
+            margin-bottom: 10px;
+        }
+        
+        .example {
+            font-size: 0.9rem;
+            color: #777;
+            border-left: 3px solid var(--light-color);
+            padding-left: 10px;
+            margin-top: 10px;
+        }
+        
+        /* 挑战区域 */
+        .challenge-area {
+            background-color: #f0f7ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .task {
+            margin-bottom: 20px;
+        }
+        
+        .task-title {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .task-description {
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .word-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .word-tag {
+            background-color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 2px solid var(--light-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .word-tag:hover {
+            border-color: var(--secondary-color);
+            background-color: #f0f7ff;
+        }
+        
+        /* 选中状态的黄色 */
+        .word-tag.selected,
+        .option.selected,
+        .chapter-item.selected,
+        .tab.selected,
+        .clicked {
+            background-color: var(--click-color) !important;
+            border-color: #ffc107 !important;
+            color: #333 !important;
+        }
+        
+        /* 配对颜色类 */
+        .pair-red {
+            background-color: var(--pair-color-1) !important;
+            border-color: #ff4757 !important;
+            color: white !important;
+        }
+        
+        .pair-blue {
+            background-color: var(--pair-color-2) !important;
+            border-color: #1e90ff !important;
+            color: white !important;
+        }
+        
+        .pair-green {
+            background-color: var(--pair-color-3) !important;
+            border-color: #2ed573 !important;
+            color: white !important;
+        }
+        
+        .pair-pink {
+            background-color: var(--pair-color-4) !important;
+            border-color: #ff6bc9 !important;
+            color: white !important;
+        }
+        
+        .sentence-blank {
+            background-color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px dashed #ccc;
+        }
+        
+        .blank {
+            display: inline-block;
+            min-width: 100px;
+            height: 35px;
+            border-bottom: 2px solid var(--secondary-color);
+            margin: 0 5px;
+            vertical-align: middle;
+        }
+        
+        .option {
+            display: inline-block;
+            background-color: white;
+            padding: 6px 12px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            margin: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .option:hover {
+            background-color: #f0f7ff;
+            border-color: var(--secondary-color);
+        }
+        
+        /* 配对卡片特殊样式 */
+        .matching-card {
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .matching-card.selected {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 按钮样式 */
+        .btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-accent {
+            background-color: var(--accent-color);
+        }
+        
+        /* 进度条 */
+        .progress-container {
+            margin: 20px 0;
+        }
+        
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background-color: var(--light-color);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--secondary-color);
+            border-radius: 5px;
+            width: 65%;
+            transition: width 0.5s ease;
+        }
+        
+        /* 颜色说明 */
+        .color-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .color-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .color-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+        
+        /* 结果弹窗 */
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .result-content {
+            background-color: white;
+            border-radius: 15px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.5s ease;
+            position: relative;
+        }
+        
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .result-title {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+        
+        .result-message {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .result-perfect {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .result-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5rem;
+            color: #aaa;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .result-close:hover {
+            color: var(--accent-color);
+        }
+        
+        /* 幸运转盘 */
+        .wheel-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1001;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .wheel-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+        }
+        
+        .wheel-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .wheel-pointer {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            z-index: 10;
+        }
+        
+        .wheel-pointer:after {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 40px solid #e74c3c;
+        }
+        
+        .wheel-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 5;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .wheel-button:hover {
+            background-color: #2980b9;
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        
+        .wheel-result {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 200px;
+            background-color: white;
+            border-radius: 15px;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 20;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 30px;
+        }
+        
+        .wheel-result-title {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+        
+        .wheel-result-text {
+            font-size: 1.5rem;
+            color: var(--accent-color);
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .wheel-close {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        /* 闯关完成按钮 */
+        .completion-button {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px dashed #ddd;
+        }
+        
+        .completion-btn {
+            background: linear-gradient(135deg, #ff9a00 0%, #ff5e00 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(255, 94, 0, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .completion-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(255, 94, 0, 0.4);
+        }
+        
+        .completion-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* 底部信息 */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 30px 0;
+            margin-top: 50px;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .copyright {
+            opacity: 0.8;
+        }
+        
+        .game-stats {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+        
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                flex: none;
+                width: 100%;
+                max-height: 400px;
+            }
+            
+            .chapters-list {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            
+            .wheel-container {
+                width: 400px;
+                height: 400px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .chapters-list {
+                grid-template-columns: repeat(5, 1fr);
+            }
+            
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+            
+            .wheel-container {
+                width: 350px;
+                height: 350px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .chapters-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .wheel-container {
+                width: 300px;
+                height: 300px;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .chapters-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .word-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+            
+            .wheel-container {
+                width: 280px;
+                height: 280px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-search"></i>
+                    <div>
+                        <h1>A-Z <span>侦探学院</span></h1>
+                        <p>完整单词学习游戏</p>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="rank-badge" id="rankBadge">初级侦探</div>
+                    <div class="points">
+                        <i class="fas fa-star"></i> <span id="pointsValue">1,245</span> 积分
+                    </div>
+                    <div class="progress-container" style="width: 150px;">
+                        <div class="progress-label">
+                            <span>进度</span>
+                            <span id="progressValue">4%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <!-- 侧边栏 - 章节导航 -->
+            <div class="sidebar">
+                <h2><i class="fas fa-book"></i> 案件档案 (A-Z)</h2>
+                <div class="chapters-list" id="chaptersList">
+                    <!-- 章节将通过JavaScript动态生成 -->
+                </div>
+                
+                <!-- 颜色说明 -->
+                <div class="color-legend">
+                    <h3 style="width:100%; margin-bottom:10px; color: var(--primary-color);">颜色说明:</h3>
+                    <div class="color-item">
+                        <div class="color-box" style="background-color: var(--click-color);"></div>
+                        <span>点击选中 (黄色)</span>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-box" style="background-color: var(--pair-color-1);"></div>
+                        <span>配对颜色1 (红色)</span>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-box" style="background-color: var(--pair-color-2);"></div>
+                        <span>配对颜色2 (蓝色)</span>
+                    </div>
+                    <div class="color-item">
+                        <div class="color-box" style="background-color: var(--pair-color-3);"></div>
+                        <span>配对颜色3 (绿色)</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 游戏主内容区域 -->
+            <div class="game-area">
+                <!-- 案件标题 -->
+                <div class="case-header">
+                    <h2 class="case-title">A - 消失的作者案 <span class="difficulty-badge">初级</span></h2>
+                    <p class="case-subtitle">著名作家在签售会现场神秘消失，现场留下了哪些线索？</p>
+                </div>
+                
+                <!-- 游戏模型标签页 -->
+                <div class="game-tabs">
+                    <button class="tab active" data-tab="investigation">
+                        <i class="fas fa-search"></i> 现场调查
+                    </button>
+                    <button class="tab" data-tab="matching">
+                        <i class="fas fa-clone"></i> 证据配对
+                    </button>
+                    <button class="tab" data-tab="decoding">
+                        <i class="fas fa-key"></i> 密码破译
+                    </button>
+                    <button class="tab" data-tab="challenge">
+                        <i class="fas fa-gamepad"></i> 侦探对决
+                    </button>
+                </div>
+                
+                <!-- 游戏内容卡片 -->
+                <div id="investigation-tab" class="tab-content active">
+                    <div class="game-card">
+                        <h3><i class="fas fa-map-marker-alt"></i> 现场勘查（初级）</h3>
+                        <p class="game-instruction">
+                            记住案发现场关键词，60秒内记住5个关键词，然后描述案发现场。<br>
+                            <strong>提示：点击单词会变成黄色，表示选中状态。</strong>
+                        </p>
+                        
+                        <div class="word-cards" id="wordCardsContainer">
+                            <!-- 单词卡片将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <div class="challenge-area">
+                            <div class="task">
+                                <div class="task-title"><i class="fas fa-tasks"></i> 记忆测试</div>
+                                <p class="task-description">根据记忆，选择出现在案发现场的单词：</p>
+                                
+                                <div class="word-list" id="memoryTestOptions">
+                                    <!-- 选项将通过JavaScript动态生成 -->
+                                </div>
+                                
+                                <button class="btn" id="checkMemoryBtn">
+                                    <i class="fas fa-check-circle"></i> 提交答案
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="game-card">
+                        <h3><i class="fas fa-clipboard-list"></i> 线索分析（中级）</h3>
+                        <p class="game-instruction">
+                            理解证人证词中的关键词，完成句子填空。<br>
+                            <strong>提示：点击选项会变成黄色，表示选中状态。</strong>
+                        </p>
+                        
+                        <div class="challenge-area">
+                            <div class="task">
+                                <div class="task-title"><i class="fas fa-quote-right"></i> 证词填空</div>
+                                
+                                <!-- 证词将通过JavaScript动态生成 -->
+                                <div id="sentenceBlanks">
+                                    <!-- 证词将通过JavaScript动态生成 -->
+                                </div>
+                                
+                                <p class="task-description">为每个空白处选择正确的单词：</p>
+                                
+                                <div class="word-list" id="sentenceOptions">
+                                    <!-- 选项将通过JavaScript动态生成 -->
+                                </div>
+                                
+                                <button class="btn btn-success" id="checkSentenceBtn">
+                                    <i class="fas fa-paper-plane"></i> 提交答案
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="matching-tab" class="tab-content">
+                    <div class="game-card">
+                        <h3><i class="fas fa-clone"></i> 证据配对室</h3>
+                        <p class="game-instruction">
+                            翻转卡片找到匹配的证据（单词↔释义/例句片段），点击卡片进行配对。<br>
+                            <strong>提示：配对的单词和释义会变成相同颜色（红、蓝、绿）。</strong>
+                        </p>
+                        
+                        <div class="word-cards" id="matchingCards">
+                            <!-- 配对卡片将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <div class="challenge-area">
+                            <p>已配对：<span id="matchedCount">0</span>/<span id="totalPairs">8</span> 对</p>
+                            <div class="button-group">
+                                <button class="btn btn-success" id="submitMatchingBtn">
+                                    <i class="fas fa-check-circle"></i> 提交答案
+                                </button>
+                                <button class="btn btn-accent" id="resetMatchingBtn">
+                                    <i class="fas fa-redo"></i> 重新开始
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="decoding-tab" class="tab-content">
+                    <div class="game-card">
+                        <h3><i class="fas fa-key"></i> 密码破译任务</h3>
+                        <p class="game-instruction">
+                            嫌疑人留下了加密信息，需要破译单词密码，选择正确的解码方式。<br>
+                            <strong>提示：点击选项会变成黄色，表示选中状态。</strong>
+                        </p>
+                        
+                        <div class="challenge-area" id="decodingArea">
+                            <!-- 密码破译题目将通过JavaScript动态生成 -->
+                        </div>
+                        
+                        <button class="btn btn-success" id="checkDecodingBtn">
+                            <i class="fas fa-unlock"></i> 提交所有密码
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="challenge-tab" class="tab-content">
+                    <div class="game-card">
+                        <h3><i class="fas fa-gamepad"></i> 侦探技能大赛</h3>
+                        <p class="game-instruction">
+                            测试你的侦探技能！快速回答问题，挑战你的单词掌握程度。<br>
+                            <strong>提示：点击选项会变成黄色，表示选中状态。</strong>
+                        </p>
+                        
+                        <div class="challenge-area">
+                            <div class="task">
+                                <div class="task-title"><i class="fas fa-bolt"></i> 快速指认</div>
+                                <p class="task-description">系统播放单词发音，选择正确的中文释义：</p>
+                                
+                                <div class="sentence-blank" style="text-align: center; padding: 20px;">
+                                    <h3 id="challengeWord">absent</h3>
+                                    <p id="challengePhonetic">/ˈæbsənt/</p>
+                                    <button class="btn btn-warning" id="playSoundBtn" style="margin-top: 15px;">
+                                        <i class="fas fa-volume-up"></i> 播放发音
+                                    </button>
+                                </div>
+                                
+                                <p class="task-description" style="margin-top: 20px;">选择正确的中文释义：</p>
+                                
+                                <div class="word-list" id="challengeOptions">
+                                    <!-- 选项将通过JavaScript动态生成 -->
+                                </div>
+                                
+                                <div class="button-group">
+                                    <button class="btn btn-success" id="nextChallengeBtn">
+                                        <i class="fas fa-forward"></i> 下一题
+                                    </button>
+                                    <button class="btn btn-accent" id="wheelLaunchBtn2">
+                                        <i class="fas fa-gift"></i> 幸运大转盘
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 闯关完成按钮 -->
+                <div class="completion-button" id="completionButton" style="display: none;">
+                    <button class="completion-btn" id="wheelLaunchBtn">
+                        <i class="fas fa-gift"></i> 闯关完成，开始幸运大转盘
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="result-modal" id="resultModal">
+        <div class="result-content">
+            <div class="result-close" id="closeResultBtn">&times;</div>
+            <h2 class="result-title" id="resultTitle">结果</h2>
+            <p class="result-message" id="resultMessage"></p>
+        </div>
+    </div>
+
+    <!-- 幸运转盘 -->
+    <div class="wheel-modal" id="wheelModal">
+        <div class="wheel-container">
+            <canvas class="wheel-canvas" id="wheelCanvas" width="500" height="500"></canvas>
+            <div class="wheel-pointer"></div>
+            <button class="wheel-button" id="spinWheelBtn">开始旋转</button>
+            <div class="wheel-result" id="wheelResult">
+                <h3 class="wheel-result-title">幸运转盘结果</h3>
+                <p class="wheel-result-text" id="wheelResultText">奖2元</p>
+                <button class="wheel-close" id="closeWheelBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="copyright">
+                    <p>© 2023 A-Z侦探学院 | 完整单词学习游戏</p>
+                    <p>专为初中生设计的侦探主题单词学习平台</p>
+                </div>
+                <div class="game-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalWords">15</div>
+                        <div class="stat-label">已学习单词</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="completedCases">0</div>
+                        <div class="stat-label">已解决案件</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="accuracyRate">0%</div>
+                        <div class="stat-label">正确率</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // A-Z所有章节数据
+        const chaptersData = [
+            {
+                id: 'A',
+                title: '消失的作者案',
+                subtitle: 'The Absent Author',
+                difficulty: '初级',
+                completed: false,
+                words: [
+                    { word: 'absent', phonetic: '/ˈæbsənt/', pos: 'adj.', meaning: '缺席的，不在的', example: 'The absent author was the central mystery of the entire event.' },
+                    { word: 'anticipate', phonetic: '/ænˈtɪsɪpeɪt/', pos: 'v.', meaning: '预期，预料', example: 'The fans anticipated meeting the famous writer with great excitement.' },
+                    { word: 'appearance', phonetic: '/əˈpɪərəns/', pos: 'n.', meaning: '出现；露面', example: 'His sudden appearance after disappearing raised more questions than answers.' },
+                    { word: 'audience', phonetic: '/ˈɔːdiəns/', pos: 'n.', meaning: '观众，听众', example: 'The entire audience waited, but the author never took the stage.' },
+                    { word: 'cancel', phonetic: '/ˈkænsl/', pos: 'v.', meaning: '取消', example: 'The book signing might have to be cancelled if he didn\'t show up soon.' },
+                    { word: 'dedicate', phonetic: '/ˈdedɪkeɪt/', pos: 'v.', meaning: '题献；致力于', example: 'The book was dedicated to his most loyal readers.' },
+                    { word: 'disappoint', phonetic: '/ˌdɪsəˈpɔɪnt/', pos: 'v.', meaning: '使失望', example: 'The children were terribly disappointed by the no-show.' },
+                    { word: 'eager', phonetic: '/ˈiːɡə(r)/', pos: 'adj.', meaning: '渴望的，热切的', example: 'An eager crowd had gathered at the bookstore hours in advance.' },
+                    { word: 'frustrate', phonetic: '/frʌˈstreɪt/', pos: 'v.', meaning: '使沮丧，使受挫折', example: 'The lack of clues began to frustrate their investigation.' },
+                    { word: 'mysterious', phonetic: '/mɪˈstɪəriəs/', pos: 'adj.', meaning: '神秘的', example: 'They received a mysterious note with instructions.' },
+                    { word: 'publish', phonetic: '/ˈpʌblɪʃ/', pos: 'v.', meaning: '出版，发行', example: 'He was supposed to talk about his newly published novel.' },
+                    { word: 'puzzled', phonetic: '/ˈpʌzld/', pos: 'adj.', meaning: '困惑的', example: 'The bookseller looked puzzled; he had confirmed the appointment just that morning.' },
+                    { word: 'schedule', phonetic: '/ˈʃedjuːl/', pos: 'n.', meaning: '日程安排', example: 'According to the official schedule, he should have arrived an hour ago.' },
+                    { word: 'suspense', phonetic: '/səˈspens/', pos: 'n.', meaning: '悬念，焦虑', example: 'The suspense was unbearable as they waited for any news.' },
+                    { word: 'witness', phonetic: '/ˈwɪtnəs/', pos: 'n./v.', meaning: '目击者；目击', example: 'No one could witness him leaving the train station.' }
+                ],
+                sentences: [
+                    { text: 'The fans <span class="blank" id="blank1"></span> (预期，预料) meeting the famous writer.', answer: 'anticipated' },
+                    { text: 'The bookseller looked <span class="blank" id="blank2"></span> (困惑的) when the author didn\'t show up.', answer: 'puzzled' },
+                    { text: 'The entire <span class="blank" id="blank3"></span> (观众，听众) waited patiently for the author\'s appearance.', answer: 'audience' }
+                ]
+            },
+            {
+                id: 'B',
+                title: '秃头强盗案',
+                subtitle: 'The Bald Bandit',
+                difficulty: '初级',
+                completed: false,
+                words: [
+                    { word: 'bandit', phonetic: '/ˈbændɪt/', pos: 'n.', meaning: '强盗，土匪', example: 'The security camera captured a clear image of the bandit.' },
+                    { word: 'convince', phonetic: '/kənˈvɪns/', pos: 'v.', meaning: '使确信，说服', example: 'They had to convince the detective that their video clue was genuine.' },
+                    { word: 'convincing', phonetic: '/kənˈvɪnsɪŋ/', pos: 'adj.', meaning: '令人信服的', example: 'The thief\'s disguise was surprisingly convincing.' },
+                    { word: 'desperate', phonetic: '/ˈdespərət/', pos: 'adj.', meaning: '绝望的；极需要的', example: 'The shop owner was desperate to recover the stolen money.' },
+                    { word: 'disguise', phonetic: '/dɪsˈɡaɪz/', pos: 'n./v.', meaning: '伪装；假扮', example: 'The robber\'s disguise included a fake mustache and a hat.' },
+                    { word: 'evidence', phonetic: '/ˈevɪdəns/', pos: 'n.', meaning: '证据，证明', example: 'The grainy video tape was the only solid piece of evidence.' },
+                    { word: 'identity', phonetic: '/aɪˈdentəti/', pos: 'n.', meaning: '身份', example: 'Uncovering the robber\'s true identity became their main goal.' },
+                    { word: 'obvious', phonetic: '/ˈɒbviəs/', pos: 'adj.', meaning: '明显的，显而易见的', example: 'It was obvious the thief had studied the store\'s routine.' },
+                    { word: 'recognize', phonetic: '/ˈrekəɡnaɪz/', pos: 'v.', meaning: '认出，识别', example: 'Despite the disguise, something about his walk seemed familiar, but she couldn\'t recognize him.' },
+                    { word: 'reward', phonetic: '/rɪˈwɔːd/', pos: 'n.', meaning: '报酬，赏金', example: 'A reward was offered for any information leading to an arrest.' },
+                    { word: 'robbery', phonetic: '/ˈrɒbəri/', pos: 'n.', meaning: '抢劫，盗窃', example: 'The robbery happened in broad daylight, shocking the neighborhood.' },
+                    { word: 'security', phonetic: '/sɪˈkjʊərəti/', pos: 'n.', meaning: '安全；保安措施', example: 'Store security was supposed to be tight, but the thief found a weak point.' },
+                    { word: 'suspect', phonetic: '/ˈsʌspekt/', pos: 'n.', meaning: '嫌疑犯', example: 'The police had no suspect until the kids brought forward their clue.' },
+                    { word: 'suspicious', phonetic: '/səˈspɪʃəs/', pos: 'adj.', meaning: '可疑的；怀疑的', example: 'A suspicious character had been seen loitering near the store earlier.' },
+                    { word: 'witness', phonetic: '/ˈwɪtnəs/', pos: 'n./v.', meaning: '目击者；目击', example: 'They needed to find another witness to corroborate the story.' }
+                ],
+                sentences: [
+                    { text: 'The <span class="blank" id="blank1"></span> (强盗) was clearly visible on the security camera.', answer: 'bandit' },
+                    { text: 'The police had a <span class="blank" id="blank2"></span> (嫌疑犯) in mind but needed more evidence.', answer: 'suspect' },
+                    { text: 'The store\'s <span class="blank" id="blank3"></span> (安全) system failed to prevent the robbery.', answer: 'security' }
+                ]
+            },
+            {
+                id: 'C',
+                title: '金丝雀盗窃案',
+                subtitle: 'The Canary Caper',
+                difficulty: '初级',
+                completed: false,
+                words: [
+                    { word: 'caper', phonetic: '/ˈkeɪpə(r)/', pos: 'n.', meaning: '恶作剧；不法活动', example: 'The series of pet thefts was dubbed the "Canary Caper" by the local newspaper.' },
+                    { word: 'companion', phonetic: '/kəmˈpæniən/', pos: 'n.', meaning: '同伴，伙伴', example: 'For many owners, the stolen birds were beloved companions, not just pets.' },
+                    { word: 'confuse', phonetic: '/kənˈfjuːz/', pos: 'v.', meaning: '使困惑，使糊涂', example: 'The pattern of the thefts confused the police---why target only songbirds?' },
+                    { word: 'criminal', phonetic: '/ˈkrɪmɪnl/', pos: 'n.', meaning: '罪犯', example: 'They were dealing with a clever criminal who left no fingerprints.' },
+                    { word: 'furious', phonetic: '/ˈfjʊəriəs/', pos: 'adj.', meaning: '狂怒的，暴怒的', example: 'The victims were furious and demanded action.' },
+                    { word: 'incident', phonetic: '/ˈɪnsɪdənt/', pos: 'n.', meaning: '事件，事变', example: 'Each incident followed the same pattern: a broken window and a missing cage.' },
+                    { word: 'investigate', phonetic: '/ɪnˈvestɪɡeɪt/', pos: 'v.', meaning: '调查，侦查', example: 'The children decided to investigate the neighborhood themselves.' },
+                    { word: 'neighborhood', phonetic: '/ˈneɪbəhʊd/', pos: 'n.', meaning: '街坊，邻近地区', example: 'A wave of anxiety spread through the neighborhood.' },
+                    { word: 'perch', phonetic: '/pɜːtʃ/', pos: 'n./v.', meaning: '（鸟的）栖木；栖息', example: 'The little yellow canary sat on its perch, singing happily before it vanished.' },
+                    { word: 'practical', phonetic: '/ˈpræktɪkl/', pos: 'adj.', meaning: '实际的；可行的', example: 'Ruth Rose came up with a practical plan to set a trap.' },
+                    { word: 'responsible', phonetic: '/rɪˈspɒnsəbl/', pos: 'adj.', meaning: '需负责任的；有责任感的', example: 'Who could be responsible for such a mean-spirited crime?' },
+                    { word: 'solution', phonetic: '/səˈluːʃn/', pos: 'n.', meaning: '解决方法；答案', example: 'They were determined to find a solution and bring the pets home.' },
+                    { word: 'theft', phonetic: '/θeft/', pos: 'n.', meaning: '偷窃，盗窃', example: 'The theft of the canary left its young owner heartbroken.' }
+                ],
+                sentences: [
+                    { text: 'The police decided to <span class="blank" id="blank1"></span> (调查) the strange series of thefts.', answer: 'investigate' },
+                    { text: 'The bird sat on its <span class="blank" id="blank2"></span> (栖木) before disappearing.', answer: 'perch' },
+                    { text: 'They needed to find a <span class="blank" id="blank3"></span> (解决方法) to catch the thief.', answer: 'solution' }
+                ]
+            },
+            {
+                id: 'D',
+                title: '致命地牢案',
+                subtitle: 'The Deadly Dungeon',
+                difficulty: '中级',
+                completed: false,
+                words: [
+                    { word: 'dungeon', phonetic: '/ˈdʌndʒən/', pos: 'n.', meaning: '地牢', example: 'The stone steps led down to a cold, damp dungeon.' },
+                    { word: 'fortress', phonetic: '/ˈfɔːtrəs/', pos: 'n.', meaning: '堡垒，要塞', example: 'The ancient stone fortress stood atop the cliff.' },
+                    { word: 'haunt', phonetic: '/hɔːnt/', pos: 'v.', meaning: '（鬼魂）出没；萦绕', example: 'It was said that a ghost haunted the castle\'s north tower.' },
+                    { word: 'eerie', phonetic: '/ˈɪəri/', pos: 'adj.', meaning: '怪异的，阴森可怕的', example: 'An eerie silence filled the castle\'s empty halls.' },
+                    { word: 'legend', phonetic: '/ˈledʒənd/', pos: 'n.', meaning: '传说，传奇故事', example: 'According to an old legend, treasure was hidden within the walls.' },
+                    { word: 'vanish', phonetic: '/ˈvænɪʃ/', pos: 'v.', meaning: '消失，突然不见', example: 'The previous caretaker had vanished without a trace last winter.' },
+                    { word: 'mechanism', phonetic: '/ˈmekənɪzəm/', pos: 'n.', meaning: '机械装置；机制', example: 'They discovered a hidden mechanism that opened a secret door.' },
+                    { word: 'decay', phonetic: '/dɪˈkeɪ/', pos: 'n./v.', meaning: '腐烂；衰败', example: 'The smell of wood decay was strong in the abandoned room.' },
+                    { word: 'suspicion', phonetic: '/səˈspɪʃn/', pos: 'n.', meaning: '怀疑，疑心', example: 'Their suspicion soon fell on the new tour guide.' },
+                    { word: 'venture', phonetic: '/ˈventʃə(r)/', pos: 'v.', meaning: '冒险；大胆去（某处）', example: 'They were too afraid to venture into the dark cellar alone.' },
+                    { word: 'isolated', phonetic: '/ˈaɪsəleɪtɪd/', pos: 'adj.', meaning: '孤立的，偏僻的', example: 'The castle was in an isolated location, far from the town.' },
+                    { word: 'atmosphere', phonetic: '/ˈætməsfɪə(r)/', pos: 'n.', meaning: '气氛；大气', example: 'There was a tense and gloomy atmosphere in the great hall.' },
+                    { word: 'solution', phonetic: '/səˈluːʃn/', pos: 'n.', meaning: '解决方法；答案', example: 'The solution to the riddle was cleverly hidden in a painting.' },
+                    { word: 'ancient', phonetic: '/ˈeɪnʃənt/', pos: 'adj.', meaning: '古代的，古老的', example: 'They found an ancient map drawn on parchment.' },
+                    { word: 'tremble', phonetic: '/ˈtrembl/', pos: 'v.', meaning: '颤抖，哆嗦', example: 'The floor seemed to tremble slightly beneath their feet.' }
+                ],
+                sentences: [
+                    { text: 'They entered the dark <span class="blank" id="blank1"></span> (地牢) with trembling hearts.', answer: 'dungeon' },
+                    { text: 'An <span class="blank" id="blank2"></span> (古老的) map showed secret passages in the castle.', answer: 'ancient' },
+                    { text: 'The <span class="blank" id="blank3"></span> (气氛) in the room was tense and foreboding.', answer: 'atmosphere' }
+                ]
+            },
+            {
+                id: 'E',
+                title: '空白信封案',
+                subtitle: 'The Empty Envelope',
+                difficulty: '中级',
+                completed: false,
+                words: [
+                    { word: 'anonymous', phonetic: '/əˈnɒnɪməs/', pos: 'adj.', meaning: '匿名的，无名的', example: 'The letter was from an anonymous sender.' },
+                    { word: 'deceive', phonetic: '/dɪˈsiːv/', pos: 'v.', meaning: '欺骗，蒙骗', example: 'Someone was trying to deceive them with false clues.' },
+                    { word: 'evidence', phonetic: '/ˈevɪdəns/', pos: 'n.', meaning: '证据，证明', example: 'The empty envelope itself was the main piece of evidence.' },
+                    { word: 'fraud', phonetic: '/frɔːd/', pos: 'n.', meaning: '欺诈，骗局', example: 'The police thought it might be a case of mail fraud.' },
+                    { word: 'genuine', phonetic: '/ˈdʒenjuɪn/', pos: 'adj.', meaning: '真正的，真实的', example: 'They needed to know if the threat was genuine.' },
+                    { word: 'intercept', phonetic: '/ˌɪntəˈsept/', pos: 'v.', meaning: '拦截，截获', example: 'They planned to intercept the next mysterious package.' },
+                    { word: 'motive', phonetic: '/ˈməʊtɪv/', pos: 'n.', meaning: '动机，目的', example: 'What was the sender\'s motive for sending an empty envelope?' },
+                    { word: 'plot', phonetic: '/plɒt/', pos: 'n./v.', meaning: '情节；密谋', example: 'They uncovered a larger plot involving several people.' },
+                    { word: 'potential', phonetic: '/pəˈtenʃl/', pos: 'adj.', meaning: '潜在的，可能的', example: 'They made a list of all potential suspects.' },
+                    { word: 'precise', phonetic: '/prɪˈsaɪs/', pos: 'adj.', meaning: '精确的，准确的', example: 'The sender had precise information about their schedule.' },
+                    { word: 'deliberate', phonetic: '/dɪˈlɪbərət/', pos: 'adj.', meaning: '故意的，蓄意的', example: 'This was clearly a deliberate act, not a simple mistake by the post office.' },
+                    { word: 'scheme', phonetic: '/skiːm/', pos: 'n.', meaning: '计划，方案', example: 'The scheme was more complicated than they first thought.' },
+                    { word: 'sequence', phonetic: '/ˈsiːkwəns/', pos: 'n.', meaning: '顺序；一连串', example: 'The envelopes arrived in a specific sequence.' },
+                    { word: 'tactic', phonetic: '/ˈtæktɪk/', pos: 'n.', meaning: '策略，手段', example: 'Sending an empty envelope was a clever distraction tactic.' },
+                    { word: 'threat', phonetic: '/θret/', pos: 'n.', meaning: '威胁，恐吓', example: 'The second letter contained a direct threat.' }
+                ],
+                sentences: [
+                    { text: 'The letter came from an <span class="blank" id="blank1"></span> (匿名的) sender.', answer: 'anonymous' },
+                    { text: 'They needed to understand the sender\'s <span class="blank" id="blank2"></span> (动机).', answer: 'motive' },
+                    { text: 'The police suspected it was a case of mail <span class="blank" id="blank3"></span> (欺诈).', answer: 'fraud' }
+                ]
+            },
+            {
+                id: 'F',
+                title: '猎鹰羽毛案',
+                subtitle: 'The Falcon\'s Feathers',
+                difficulty: '中级',
+                completed: false,
+                words: [
+                    { word: 'avian', phonetic: '/ˈeɪviən/', pos: 'adj.', meaning: '鸟类的', example: 'An avian expert was called in to examine the stolen birds\' enclosure.' },
+                    { word: 'captive', phonetic: '/ˈkæptɪv/', pos: 'adj.', meaning: '被捕获的，被监禁的', example: 'The captive falcons were part of a critical breeding program.' },
+                    { word: 'conservation', phonetic: '/ˌkɒnsəˈveɪʃn/', pos: 'n.', meaning: '（对自然资源的）保护', example: 'The sanctuary\'s work was vital for the conservation of the endangered species.' },
+                    { word: 'elusive', phonetic: '/iˈluːsɪv/', pos: 'adj.', meaning: '难以捉摸的；难找的', example: 'The thief was as elusive as the birds of prey he targeted.' },
+                    { word: 'illegal', phonetic: '/ɪˈliːɡl/', pos: 'adj.', meaning: '非法的，违法的', example: 'There was a thriving illegal market for rare and exotic birds.' },
+                    { word: 'observe', phonetic: '/əbˈzɜːv/', pos: 'v.', meaning: '观察，注意到', example: 'They decided to observe the sanctuary at night from a hidden position.' },
+                    { word: 'poach', phonetic: '/pəʊtʃ/', pos: 'v.', meaning: '偷猎；盗捕', example: 'Someone was attempting to poach the valuable falcons from the protected sanctuary.' },
+                    { word: 'predator', phonetic: '/ˈpredətə(r)/', pos: 'n.', meaning: '捕食者，掠食动物', example: 'In the wild, the peregrine falcon is a fierce predator.' },
+                    { word: 'rare', phonetic: '/reə(r)/', pos: 'adj.', meaning: '稀有的，罕见的', example: 'The stolen birds were a rare subspecies, making the crime especially serious.' },
+                    { word: 'recognize', phonetic: '/ˈrekəɡnaɪz/', pos: 'v.', meaning: '认出，识别', example: 'They hoped to recognize any suspicious person who had been hanging around.' },
+                    { word: 'release', phonetic: '/rɪˈliːs/', pos: 'v./n.', meaning: '释放；发布', example: 'The ultimate goal was the release of these birds back into the wild.' },
+                    { word: 'sanctuary', phonetic: '/ˈsæŋktʃuəri/', pos: 'n.', meaning: '鸟兽保护区；避难所', example: 'The birds were supposed to be safe within the sanctuary\'s boundaries.' },
+                    { word: 'species', phonetic: '/ˈspiːʃiːz/', pos: 'n.', meaning: '物种', example: 'Protecting an entire species sometimes starts with saving a few individuals.' },
+                    { word: 'vulnerable', phonetic: '/ˈvʌlnərəbl/', pos: 'adj.', meaning: '易受伤害的，脆弱的', example: 'The young chicks were particularly vulnerable and needed constant protection.' }
+                ],
+                sentences: [
+                    { text: 'The birds were kept in <span class="blank" id="blank1"></span> (被捕获的) conditions for breeding.', answer: 'captive' },
+                    { text: 'The sanctuary focused on the <span class="blank" id="blank2"></span> (保护) of endangered birds.', answer: 'conservation' },
+                    { text: 'The thief was trying to <span class="blank" id="blank3"></span> (偷猎) the rare falcons.', answer: 'poach' }
+                ]
+            },
+            {
+                id: 'G',
+                title: '金鹅宝藏案',
+                subtitle: 'The Goose\'s Gold',
+                difficulty: '中级',
+                completed: false,
+                words: [
+                    { word: 'ancient', phonetic: '/ˈeɪnʃənt/', pos: 'adj.', meaning: '古代的，古老的', example: 'The clue was hidden in an ancient rhyme passed down through generations.' },
+                    { word: 'decipher', phonetic: '/dɪˈsaɪfə(r)/', pos: 'v.', meaning: '破译（密码或难懂的文字）', example: 'To find the treasure, they first had to decipher the old man\'s cryptic poem.' },
+                    { word: 'descendant', phonetic: '/dɪˈsendənt/', pos: 'n.', meaning: '后代，后裔', example: 'The true treasure might belong to a descendant of the original owner.' },
+                    { word: 'expedition', phonetic: '/ˌekspəˈdɪʃn/', pos: 'n.', meaning: '远征；探险队', example: 'Their small expedition to the lake was armed with shovels and hope.' },
+                    { word: 'folklore', phonetic: '/ˈfəʊklɔː(r)/', pos: 'n.', meaning: '民间传说；民俗', example: 'The story was deeply rooted in local folklore, blending history and myth.' },
+                    { word: 'inherit', phonetic: '/ɪnˈherɪt/', pos: 'v.', meaning: '继承（财产、头衔等）', example: 'The legend said the gold was meant to be inherited by a "true heart."' },
+                    { word: 'investigate', phonetic: '/ɪnˈvestɪɡeɪt/', pos: 'v.', meaning: '调查，侦查', example: 'They began to investigate the history of the farm where the clue was found.' },
+                    { word: 'locate', phonetic: '/ləʊˈkeɪt/', pos: 'v.', meaning: '找出...的准确位置', example: 'Using the map, they tried to locate the exact spot mentioned in the verse.' },
+                    { word: 'original', phonetic: '/əˈrɪdʒənl/', pos: 'adj.', meaning: '最初的，原始的', example: 'They searched for the original meaning of the word "goose" in the context.' },
+                    { word: 'possess', phonetic: '/pəˈzes/', pos: 'v.', meaning: '拥有，具有', example: 'Who had the right to possess the treasure if it was found on public land?' },
+                    { word: 'pursue', phonetic: '/pəˈsjuː/', pos: 'v.', meaning: '追求；追查', example: 'They decided to pursue the mystery, even when others said it was just a tale.' },
+                    { word: 'reveal', phonetic: '/rɪˈviːl/', pos: 'v.', meaning: '揭示，显露', example: 'The final line of the poem revealed the treasure was not what they expected.' },
+                    { word: 'site', phonetic: '/saɪt/', pos: 'n.', meaning: '地点，场所', example: 'The suspected burial site was under an old, twisted tree by the water.' },
+                    { word: 'theory', phonetic: '/ˈθɪəri/', pos: 'n.', meaning: '学说，理论', example: 'Josh had a theory that "goose" was a code name for a person, not an animal.' },
+                    { word: 'unearth', phonetic: '/ʌnˈɜːθ/', pos: 'v.', meaning: '（从地下）发掘，掘出', example: 'After hours of digging, they finally unearthed a small, rusted metal box.' }
+                ],
+                sentences: [
+                    { text: 'They needed to <span class="blank" id="blank1"></span> (破译) the coded message in the poem.', answer: 'decipher' },
+                    { text: 'The treasure might be <span class="blank" id="blank2"></span> (继承) by a descendant of the original owner.', answer: 'inherited' },
+                    { text: 'After digging, they managed to <span class="blank" id="blank3"></span> (发掘) a small metal box.', answer: 'unearth' }
+                ]
+            },
+            {
+                id: 'H',
+                title: '闹鬼酒店案',
+                subtitle: 'The Haunted Hotel',
+                difficulty: '中级',
+                completed: false,
+                words: [
+                    { word: 'appearance', phonetic: '/əˈpɪərəns/', pos: 'n.', meaning: '出现；外表', example: 'The ghostly appearance was reported by multiple guests on the third floor.' },
+                    { word: 'attic', phonetic: '/ˈætɪk/', pos: 'n.', meaning: '阁楼，顶楼', example: 'Strange scraping noises seemed to come from the locked attic above them.' },
+                    { word: 'atmosphere', phonetic: '/ˈætməsfɪə(r)/', pos: 'n.', meaning: '气氛，氛围', example: 'The old hotel had a creepy atmosphere, perfect for ghost stories.' },
+                    { word: 'claim', phonetic: '/kleɪm/', pos: 'v.', meaning: '声称，宣称', example: 'Several guests claimed to have seen a shadowy figure in the hallway at night.' },
+                    { word: 'electrical', phonetic: '/ɪˈlektrɪkl/', pos: 'adj.', meaning: '电的，用电的', example: 'The flickering lights were blamed on old electrical wiring, not ghosts.' },
+                    { word: 'explanation', phonetic: '/ˌekspləˈneɪʃn/', pos: 'n.', meaning: '解释，说明', example: 'The manager struggled to provide a logical explanation for the odd occurrences.' },
+                    { word: 'glimpse', phonetic: '/ɡlɪmps/', pos: 'n./v.', meaning: '瞥见，看一眼', example: 'Dink caught a brief glimpse of a pale face in a second-floor window.' },
+                    { word: 'history', phonetic: '/ˈhɪstri/', pos: 'n.', meaning: '历史，沿革', example: 'The hotel had a long history, including a fire and an unsolved disappearance.' },
+                    { word: 'logical', phonetic: '/ˈlɒdʒɪkl/', pos: 'adj.', meaning: '符合逻辑的，合理的', example: 'Ruth Rose tried to find a logical reason for every "haunted" phenomenon.' },
+                    { word: 'property', phonetic: '/ˈprɒpəti/', pos: 'n.', meaning: '财产；房产', example: 'The owner was worried the rumors would ruin the value of his property.' },
+                    { word: 'reputation', phonetic: '/ˌrepjuˈteɪʃn/', pos: 'n.', meaning: '名声，声誉', example: 'The hotel\'s spooky reputation was actually bringing in curious visitors.' },
+                    { word: 'reveal', phonetic: '/rɪˈviːl/', pos: 'v.', meaning: '揭示，显露', example: 'Their investigation revealed a secret passage connecting several rooms.' },
+                    { word: 'supernatural', phonetic: '/ˌsuːpəˈnætʃrəl/', pos: 'adj.', meaning: '超自然的', example: 'Not everyone was ready to believe in supernatural causes.' },
+                    { word: 'suspicious', phonetic: '/səˈspɪʃəs/', pos: 'adj.', meaning: '可疑的；怀疑的', example: 'The night watchman\'s suspicious behavior made them wonder if he was involved.' },
+                    { word: 'verify', phonetic: '/ˈverɪfaɪ/', pos: 'v.', meaning: '核实，证实', example: 'They set up a camera to try to verify the ghostly sightings once and for all.' }
+                ],
+                sentences: [
+                    { text: 'Guests <span class="blank" id="blank1"></span> (声称) to have seen a ghost in the hallway.', answer: 'claimed' },
+                    { text: 'The hotel had a creepy <span class="blank" id="blank2"></span> (气氛) that made people nervous.', answer: 'atmosphere' },
+                    { text: 'They tried to find a <span class="blank" id="blank3"></span> (符合逻辑的) explanation for the strange noises.', answer: 'logical' }
+                ]
+            },
+            {
+                id: 'I',
+                title: '隐形岛屿案',
+                subtitle: 'The Invisible Island',
+                difficulty: '中级',
+                completed: false,
+                words: [
+                    { word: 'invisible', phonetic: '/ɪnˈvɪzəbl/', pos: 'adj.', meaning: '看不见的，隐形的', example: 'On foggy days, the small island seemed almost invisible from the shore.' },
+                    { word: 'abandoned', phonetic: '/əˈbændənd/', pos: 'adj.', meaning: '被遗弃的，废弃的', example: 'They discovered an abandoned shack on the otherwise deserted island.' },
+                    { word: 'chart', phonetic: '/tʃɑːt/', pos: 'n.', meaning: '海图，图表', example: 'The old nautical chart showed the island, but it was marked with a warning.' },
+                    { word: 'current', phonetic: '/ˈkʌrənt/', pos: 'n.', meaning: '水流，电流', example: 'Strong ocean currents made swimming to the island dangerous.' },
+                    { word: 'drift', phonetic: '/drɪft/', pos: 'v.', meaning: '漂流，飘移', example: 'Their small boat began to drift toward the rocky shore of the island.' },
+                    { word: 'explore', phonetic: '/ɪkˈsplɔː(r)/', pos: 'v.', meaning: '探索，勘查', example: 'They were eager to explore every corner of the mysterious island.' },
+                    { word: 'fog', phonetic: '/fɒɡ/', pos: 'n.', meaning: '雾', example: 'A thick fog rolled in, completely cutting off their view of the mainland.' },
+                    { word: 'isolated', phonetic: '/ˈaɪsəleɪtɪd/', pos: 'adj.', meaning: '孤立的，偏僻的', example: 'The isolated location made it the perfect place to hide something.' },
+                    { word: 'lagoon', phonetic: '/ləˈɡuːn/', pos: 'n.', meaning: '环礁湖，泻湖', example: 'A calm, blue lagoon lay in the center of the island.' },
+                    { word: 'mysterious', phonetic: '/mɪˈstɪəriəs/', pos: 'adj.', meaning: '神秘的，难以理解的', example: 'They found mysterious markings carved into a tree.' },
+                    { word: 'navigate', phonetic: '/ˈnævɪɡeɪt/', pos: 'v.', meaning: '导航，确定方向', example: 'They had to navigate carefully through the hidden reefs.' },
+                    { word: 'provision', phonetic: '/prəˈvɪʒn/', pos: 'n.', meaning: '食物和饮料，给养', example: 'Their provisions were limited, so they couldn\'t stay on the island for long.' },
+                    { word: 'stranded', phonetic: '/ˈstrændɪd/', pos: 'adj.', meaning: '被困住的，滞留的', example: 'If the boat was damaged, they would be stranded.' },
+                    { word: 'tide', phonetic: '/taɪd/', pos: 'n.', meaning: '潮，潮汐', example: 'They had to wait for the tide to come in before they could float their boat again.' },
+                    { word: 'venture', phonetic: '/ˈventʃə(r)/', pos: 'v.', meaning: '冒险去（某处）', example: 'They decided to venture into the dark cave they found at the water\'s edge.' }
+                ],
+                sentences: [
+                    { text: 'The island was almost <span class="blank" id="blank1"></span> (看不见的) in the thick fog.', answer: 'invisible' },
+                    { text: 'They found an <span class="blank" id="blank2"></span> (被遗弃的) shack on the island.', answer: 'abandoned' },
+                    { text: 'They had to <span class="blank" id="blank3"></span> (导航) carefully through the dangerous reefs.', answer: 'navigate' }
+                ]
+            },
+            {
+                id: 'J',
+                title: '美洲豹珠宝案',
+                subtitle: 'The Jaguar\'s Jewel',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'jaguar', phonetic: '/ˈdʒæɡjuə(r)/', pos: 'n.', meaning: '美洲豹', example: 'An ancient statue of a jaguar was the centerpiece of the museum exhibit.' },
+                    { word: 'artifact', phonetic: '/ˈɑːtɪfækt/', pos: 'n.', meaning: '人工制品，历史文物', example: 'The precious artifact was stolen right from under the museum\'s security cameras.' },
+                    { word: 'cunning', phonetic: '/ˈkʌnɪŋ/', pos: 'adj.', meaning: '狡猾的，狡诈的', example: 'The theft was a cunning plan that exploited a tiny flaw in the alarm system.' },
+                    { word: 'display', phonetic: '/dɪˈspleɪ/', pos: 'n.', meaning: '展览，陈列', example: 'The empty display case shocked the morning staff.' },
+                    { word: 'facility', phonetic: '/fəˈsɪləti/', pos: 'n.', meaning: '设施，场所', example: 'The museum\'s security facilities were supposed to be state-of-the-art.' },
+                    { word: 'heist', phonetic: '/haɪst/', pos: 'n.', meaning: '抢劫（尤指精心策划的）', example: 'The police treated it as a major heist, not a simple burglary.' },
+                    { word: 'imitate', phonetic: '/ˈɪmɪteɪt/', pos: 'v.', meaning: '模仿，仿效', example: 'The thief seemed to imitate the methods used in famous movie heists.' },
+                    { word: 'infrared', phonetic: '/ˌɪnfrəˈred/', pos: 'adj.', meaning: '红外线的', example: 'They bypassed the infrared sensors using a technique from a spy novel.' },
+                    { word: 'replica', phonetic: '/ˈreplɪkə/', pos: 'n.', meaning: '复制品', example: 'The thieves left behind a perfect replica, so the theft wasn\'t noticed immediately.' },
+                    { word: 'security', phonetic: '/sɪˈkjʊərəti/', pos: 'n.', meaning: '安全，保安', example: 'Tightening museum security became the top priority after the incident.' },
+                    { word: 'sophisticated', phonetic: '/səˈfɪstɪkeɪtɪd/', pos: 'adj.', meaning: '精密的，复杂的', example: 'The thieves used sophisticated tools to cut through the glass.' },
+                    { word: 'suspect', phonetic: '/ˈsʌspekt/', pos: 'n.', meaning: '嫌疑犯', example: 'The initial list of suspects included disgruntled former employees.' },
+                    { word: 'tamper', phonetic: '/ˈtæmpə(r)/', pos: 'v.', meaning: '擅自改动，篡改', example: 'Evidence showed that someone had tampered with the digital log files.' },
+                    { word: 'theft', phonetic: '/θeft/', pos: 'n.', meaning: '偷窃，盗窃', example: 'The theft of the jewel made headlines across the country.' },
+                    { word: 'vault', phonetic: '/vɔːlt/', pos: 'n.', meaning: '保险库', example: 'The jewel was supposed to be moved to a high-security vault the next day.' }
+                ],
+                sentences: [
+                    { text: 'The precious <span class="blank" id="blank1"></span> (文物) was stolen from the museum.', answer: 'artifact' },
+                    { text: 'It was a carefully planned <span class="blank" id="blank2"></span> (抢劫).', answer: 'heist' },
+                    { text: 'The thieves left a perfect <span class="blank" id="blank3"></span> (复制品) in its place.', answer: 'replica' }
+                ]
+            },
+            {
+                id: 'K',
+                title: '国王绑架案',
+                subtitle: 'The Kidnapped King',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'abdicate', phonetic: '/ˈæbdɪkeɪt/', pos: 'v.', meaning: '退位，放弃（王位）', example: 'A false rumor claimed the king would abdicate due to the crisis.' },
+                    { word: 'allegiance', phonetic: '/əˈliːdʒəns/', pos: 'n.', meaning: '（对统治者或政府的）忠诚', example: 'The guards swore allegiance, making the internal betrayal shocking.' },
+                    { word: 'conspiracy', phonetic: '/kənˈspɪrəsi/', pos: 'n.', meaning: '密谋策划，阴谋', example: 'They uncovered a conspiracy that reached the highest levels of the palace.' },
+                    { word: 'decoy', phonetic: '/ˈdiːkɔɪ/', pos: 'n.', meaning: '诱饵，用作诱饵的人或物', example: 'The official motorcade was a decoy; the king traveled secretly.' },
+                    { word: 'diplomat', phonetic: '/ˈdɪpləmæt/', pos: 'n.', meaning: '外交官', example: 'Several foreign diplomats were present, complicating the investigation.' },
+                    { word: 'heir', phonetic: '/eə(r)/', pos: 'n.', meaning: '继承人，嗣子', example: 'In the king\'s absence, the young heir was placed under heavy guard.' },
+                    { word: 'negotiate', phonetic: '/nɪˈɡəʊʃieɪt/', pos: 'v.', meaning: '谈判，协商', example: 'The kidnappers did not attempt to negotiate, which was unusual.' },
+                    { word: 'protocol', phonetic: '/ˈprəʊtəkɒl/', pos: 'n.', meaning: '礼仪，外交礼节', example: 'Standard security protocol was mysteriously not followed that day.' },
+                    { word: 'regime', phonetic: '/reɪˈʒiːm/', pos: 'n.', meaning: '政权，政体', example: 'Opponents of the current regime were the prime suspects.' },
+                    { word: 'sovereign', phonetic: '/ˈsɒvrɪn/', pos: 'n.', meaning: '君主，元首', example: 'The safety of the sovereign was the nation\'s utmost priority.' },
+                    { word: 'succession', phonetic: '/səkˈseʃn/', pos: 'n.', meaning: '继任，继承（顺序）', example: 'The event triggered an urgent review of the line of succession.' },
+                    { word: 'traitor', phonetic: '/ˈtreɪtə(r)/', pos: 'n.', meaning: '叛徒，卖国贼', example: 'Evidence pointed to a traitor within the king\'s inner circle.' },
+                    { word: 'treaty', phonetic: '/ˈtriːti/', pos: 'n.', meaning: '条约，协定', example: 'The kidnapping threatened to derail a major peace treaty.' }
+                ],
+                sentences: [
+                    { text: 'They uncovered a dangerous <span class="blank" id="blank1"></span> (阴谋) within the palace.', answer: 'conspiracy' },
+                    { text: 'The king\'s <span class="blank" id="blank2"></span> (继承人) was placed under heavy guard.', answer: 'heir' },
+                    { text: 'Evidence pointed to a <span class="blank" id="blank3"></span> (叛徒) in the inner circle.', answer: 'traitor' }
+                ]
+            },
+            {
+                id: 'L',
+                title: '幸运彩票案',
+                subtitle: 'The Lucky Lottery',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'anonymous', phonetic: '/əˈnɒnɪməs/', pos: 'adj.', meaning: '匿名的', example: 'The winner chose to remain anonymous, sparking intense curiosity.' },
+                    { word: 'coincidence', phonetic: '/kəʊˈɪnsɪdəns/', pos: 'n.', meaning: '巧合，巧事', example: 'It seemed an unbelievable coincidence that the ticket was sold locally.' },
+                    { word: 'commission', phonetic: '/kəˈmɪʃn/', pos: 'n.', meaning: '委员会；佣金', example: 'The lottery commission launched an investigation into the multiple claims.' },
+                    { word: 'confirm', phonetic: '/kənˈfɜːm/', pos: 'v.', meaning: '确认，证实', example: 'They needed to confirm the exact time and location of the purchase.' },
+                    { word: 'fraud', phonetic: '/frɔːd/', pos: 'n.', meaning: '欺骗（行为），骗局', example: 'The case was treated as potential fraud from the beginning.' },
+                    { word: 'genuine', phonetic: '/ˈdʒenjuɪn/', pos: 'adj.', meaning: '真正的，非伪造的', example: 'Only one of the three tickets presented could be genuine.' },
+                    { word: 'legitimate', phonetic: '/lɪˈdʒɪtɪmət/', pos: 'adj.', meaning: '合法的，正当的', example: 'Finding the legitimate owner became a matter of public interest.' },
+                    { word: 'proceed', phonetic: '/prəˈsiːd/', pos: 'n.', meaning: '（售物或筹款）所得的收入', example: 'All proceeds from the lottery were dedicated to the new park.' },
+                    { word: 'scrutinize', phonetic: '/ˈskruːtənaɪz/', pos: 'v.', meaning: '仔细检查，详审', example: 'Each claim was scrutinized for inconsistencies in the story.' },
+                    { word: 'suspect', phonetic: '/səˈspekt/', pos: 'v.', meaning: '怀疑，猜想', example: 'They began to suspect the lottery machine had been tampered with.' },
+                    { word: 'suspicious', phonetic: '/səˈspɪʃəs/', pos: 'adj.', meaning: '可疑的，怀疑的', example: 'One claimant\'s nervous behavior was highly suspicious.' },
+                    { word: 'verify', phonetic: '/ˈverɪfaɪ/', pos: 'v.', meaning: '核实，证实', example: 'Surveillance footage was used to verify the seller\'s statement.' },
+                    { word: 'witness', phonetic: '/ˈwɪtnəs/', pos: 'n.', meaning: '目击者', example: 'They searched for a witness who saw the winning ticket being bought.' }
+                ],
+                sentences: [
+                    { text: 'The winner remained <span class="blank" id="blank1"></span> (匿名的).', answer: 'anonymous' },
+                    { text: 'The lottery <span class="blank" id="blank2"></span> (委员会) investigated the multiple claims.', answer: 'commission' },
+                    { text: 'They needed to <span class="blank" id="blank3"></span> (确认) the ticket was genuine.', answer: 'confirm' }
+                ]
+            },
+            {
+                id: 'M',
+                title: '木乃伊失踪案',
+                subtitle: 'The Missing Mummy',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'archaeology', phonetic: '/ˌɑːkiˈɒlədʒi/', pos: 'n.', meaning: '考古学', example: 'The archaeology department was in turmoil over the loss.' },
+                    { word: 'curator', phonetic: '/kjʊəˈreɪtə(r)/', pos: 'n.', meaning: '（博物馆）馆长', example: 'The curator discovered the empty sarcophagus first thing in the morning.' },
+                    { word: 'exhibit', phonetic: '/ɪɡˈzɪbɪt/', pos: 'n.', meaning: '展览，陈列品', example: 'The popular Egyptian exhibit was immediately closed to the public.' },
+                    { word: 'hieroglyphic', phonetic: '/ˌhaɪərəˈɡlɪfɪk/', pos: 'n.', meaning: '象形文字', example: 'A strange message in crude hieroglyphics was left at the scene.' },
+                    { word: 'preserve', phonetic: '/prɪˈzɜːv/', pos: 'v.', meaning: '保护，保存', example: 'The arid climate had helped preserve the mummy for millennia.' },
+                    { word: 'priceless', phonetic: '/ˈpraɪsləs/', pos: 'adj.', meaning: '无价的，极贵重的', example: 'The mummy was a priceless historical artifact, not just a display item.' },
+                    { word: 'relic', phonetic: '/ˈrelɪk/', pos: 'n.', meaning: '遗物，遗迹', example: 'It was an ancient relic that held great cultural significance.' },
+                    { word: 'sarcophagus', phonetic: '/sɑːˈkɒfəɡəs/', pos: 'n.', meaning: '石棺', example: 'The heavy stone lid of the sarcophagus had been pried open.' },
+                    { word: 'scholar', phonetic: '/ˈskɒlə(r)/', pos: 'n.', meaning: '学者', example: 'Scholars were devastated by the loss of such a unique specimen.' },
+                    { word: 'shrine', phonetic: '/ʃraɪn/', pos: 'n.', meaning: '圣地，神龛', example: 'The mummy was originally found in a hidden burial shrine.' },
+                    { word: 'tomb', phonetic: '/tuːm/', pos: 'n.', meaning: '坟墓，陵墓', example: 'The theft felt like a desecration of a sacred tomb.' },
+                    { word: 'unique', phonetic: '/juˈniːk/', pos: 'adj.', meaning: '独特的，独一无二的', example: 'The mummy\'s burial wrappings were unique, with a rare pattern.' },
+                    { word: 'unravel', phonetic: '/ʌnˈrævl/', pos: 'v.', meaning: '解开，阐明', example: 'The mystery began to unravel when a trail of modern sand was found.' },
+                    { word: 'valuable', phonetic: '/ˈvæljuəbl/', pos: 'adj.', meaning: '贵重的', example: 'While not made of gold, it was valuable to science and history.' }
+                ],
+                sentences: [
+                    { text: 'The museum <span class="blank" id="blank1"></span> (馆长) discovered the empty sarcophagus.', answer: 'curator' },
+                    { text: 'The mummy was a <span class="blank" id="blank2"></span> (无价的) historical artifact.', answer: 'priceless' },
+                    { text: 'The mystery began to <span class="blank" id="blank3"></span> (解开) when clues were found.', answer: 'unravel' }
+                ]
+            },
+            {
+                id: 'N',
+                title: '第九金块案',
+                subtitle: 'The Ninth Nugget',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'authentic', phonetic: '/ɔːˈθentɪk/', pos: 'adj.', meaning: '真正的，正宗的', example: 'The first question was whether the nugget was authentic.' },
+                    { word: 'composition', phonetic: '/ˌkɒmpəˈzɪʃn/', pos: 'n.', meaning: '成分，构成', example: 'The composition of the gold was analyzed and matched the original vein.' },
+                    { word: 'counterfeit', phonetic: '/ˈkaʊntəfɪt/', pos: 'adj.', meaning: '伪造的，假冒的', example: 'Fears grew that the ninth nugget might be a clever counterfeit.' },
+                    { word: 'deposit', phonetic: '/dɪˈpɒzɪt/', pos: 'n.', meaning: '矿藏，沉积物', example: 'All eight original nuggets came from the same legendary gold deposit.' },
+                    { word: 'dispute', phonetic: '/dɪˈspjuːt/', pos: 'n.', meaning: '争论，争端', example: 'A legal dispute erupted over the nugget\'s rightful ownership.' },
+                    { word: 'forgery', phonetic: '/ˈfɔːdʒəri/', pos: 'n.', meaning: '伪造品，赝品', example: 'If it was a forgery, it was executed with masterful skill.' },
+                    { word: 'geologist', phonetic: '/dʒiˈɒlədʒɪst/', pos: 'n.', meaning: '地质学家', example: 'A geologist confirmed the nugget\'s formation was consistent with the region.' },
+                    { word: 'hoax', phonetic: '/həʊks/', pos: 'n.', meaning: '恶作剧，骗局', example: 'Some believed the entire discovery was an elaborate hoax.' },
+                    { word: 'precise', phonetic: '/prɪˈsaɪs/', pos: 'adj.', meaning: '精确的，准确的', example: 'Its weight and shape matched the precise description in the old diary.' },
+                    { word: 'prospector', phonetic: '/prəˈspektə(r)/', pos: 'n.', meaning: '勘探者，探矿者', example: 'The diary of a long-dead prospector hinted at the ninth nugget\'s existence.' },
+                    { word: 'replica', phonetic: '/ˈreplɪkə/', pos: 'n.', meaning: '复制品', example: 'The most plausible theory was that a replica had been switched long ago.' },
+                    { word: 'rival', phonetic: '/ˈraɪvl/', pos: 'n.', meaning: '竞争对手', example: 'A wealthy rival collector was known to covet the complete set.' },
+                    { word: 'specimen', phonetic: '/ˈspesɪmən/', pos: 'n.', meaning: '样本，标本', example: 'The specimen was unusually heavy for its apparent size.' },
+                    { word: 'vein', phonetic: '/veɪn/', pos: 'n.', meaning: '矿脉，岩脉', example: 'It matched the quartz pattern of a specific vein thought to be empty.' }
+                ],
+                sentences: [
+                    { text: 'They questioned if the nugget was <span class="blank" id="blank1"></span> (真正的).', answer: 'authentic' },
+                    { text: 'A legal <span class="blank" id="blank2"></span> (争论) erupted over ownership.', answer: 'dispute' },
+                    { text: 'Some thought it was an elaborate <span class="blank" id="blank3"></span> (骗局).', answer: 'hoax' }
+                ]
+            },
+            {
+                id: 'O',
+                title: '橙子大盗案',
+                subtitle: 'The Orange Outlaw',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'accuse', phonetic: '/əˈkjuːz/', pos: 'v.', meaning: '指责，控告', example: 'Farmers began to accuse each other as tension mounted.' },
+                    { word: 'contaminate', phonetic: '/kənˈtæmɪneɪt/', pos: 'v.', meaning: '污染，弄脏', example: 'In some cases, trees were contaminated with a harmless dye.' },
+                    { word: 'harvest', phonetic: '/ˈhɑːvɪst/', pos: 'n./v.', meaning: '收获，收割', example: 'The thefts just before the harvest caused maximum financial damage.' },
+                    { word: 'motive', phonetic: '/ˈməʊtɪv/', pos: 'n.', meaning: '动机', example: 'The motive was baffling---profit from oranges seemed illogical.' },
+                    { word: 'orchard', phonetic: '/ˈɔːtʃəd/', pos: 'n.', meaning: '果园', example: 'Every orchard in the valley had been hit, showing careful planning.' },
+                    { word: 'persistent', phonetic: '/pəˈsɪstənt/', pos: 'adj.', meaning: '执意的，坚持不懈的', example: 'The persistent thief struck repeatedly, evading all traps.' },
+                    { word: 'rural', phonetic: '/ˈrʊərəl/', pos: 'adj.', meaning: '农村的，乡村的', example: 'The rural setting, with its dark roads, made the culprit hard to catch.' },
+                    { word: 'sabotage', phonetic: '/ˈsæbətɑːʒ/', pos: 'n.', meaning: '蓄意破坏', example: 'Some wondered if it was an act of sabotage against large farming corporations.' },
+                    { word: 'strategy', phonetic: '/ˈstrætədʒi/', pos: 'n.', meaning: '策略，计谋', example: 'The thief\'s strategy of hitting different farms each night was effective.' },
+                    { word: 'tamper', phonetic: '/ˈtæmpə(r)/', pos: 'v.', meaning: '擅自改动，篡改', example: 'The culprit did not tamper with any equipment, only took fruit.' },
+                    { word: 'trespass', phonetic: '/ˈtrespəs/', pos: 'v.', meaning: '擅自进入，非法侵入', example: 'To commit the thefts, the outlaw had to repeatedly trespass on private land.' },
+                    { word: 'unusual', phonetic: '/ʌnˈjuːʒuəl/', pos: 'adj.', meaning: '不寻常的，独特的', example: 'The whole case was highly unusual for the local police.' },
+                    { word: 'vandalism', phonetic: '/ˈvændəlɪzəm/', pos: 'n.', meaning: '故意破坏公共财物罪', example: 'Alongside the theft, there were minor acts of vandalism.' },
+                    { word: 'vehicle', phonetic: '/ˈviːəkl/', pos: 'n.', meaning: '交通工具，车辆', example: 'Tracks indicated a large vehicle had entered the fields at night.' }
+                ],
+                sentences: [
+                    { text: 'Farmers began to <span class="blank" id="blank1"></span> (指责) each other.', answer: 'accuse' },
+                    { text: 'The thief had a clever <span class="blank" id="blank2"></span> (策略) for avoiding capture.', answer: 'strategy' },
+                    { text: 'The case was highly <span class="blank" id="blank3"></span> (不寻常的).', answer: 'unusual' }
+                ]
+            },
+            {
+                id: 'P',
+                title: '熊猫谜案',
+                subtitle: 'The Panda Puzzle',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'panda', phonetic: '/ˈpændə/', pos: 'n.', meaning: '熊猫', example: 'The zoo\'s new baby panda was the star attraction, drawing huge crowds every day.' },
+                    { word: 'adorable', phonetic: '/əˈdɔːrəbl/', pos: 'adj.', meaning: '可爱的，讨人喜欢的', example: 'The adorable cub played happily in its enclosure, unaware of the surrounding mystery.' },
+                    { word: 'conservation', phonetic: '/ˌkɒnsəˈveɪʃn/', pos: 'n.', meaning: '（动植物的）保护', example: 'The panda exhibit was part of an international conservation and breeding program.' },
+                    { word: 'donation', phonetic: '/dəʊˈneɪʃn/', pos: 'n.', meaning: '捐赠，捐赠物', example: 'A large anonymous donation had been made specifically for the panda\'s care.' },
+                    { word: 'enclosure', phonetic: '/ɪnˈkləʊʒə(r)/', pos: 'n.', meaning: '围场，圈占地', example: 'The enclosure was designed to mimic the panda\'s natural bamboo forest habitat.' },
+                    { word: 'endangered', phonetic: '/ɪnˈdeɪndʒəd/', pos: 'adj.', meaning: '濒危的', example: 'Pandas are an endangered species, which made any threat to them especially serious.' },
+                    { word: 'habitat', phonetic: '/ˈhæbɪtæt/', pos: 'n.', meaning: '（动植物的）栖息地', example: 'Creating the right habitat indoors required precise temperature and humidity control.' },
+                    { word: 'mascot', phonetic: '/ˈmæskɒt/', pos: 'n.', meaning: '吉祥物', example: 'The baby panda had become the unofficial mascot for the entire city.' },
+                    { word: 'poacher', phonetic: '/ˈpəʊtʃə(r)/', pos: 'n.', meaning: '偷猎者', example: 'Security was increased for fear that poachers might target the valuable animal.' },
+                    { word: 'poster', phonetic: '/ˈpəʊstə(r)/', pos: 'n.', meaning: '海报，招贴画', example: 'The baby panda\'s picture was on posters all over town to promote the zoo.' },
+                    { word: 'ransom', phonetic: '/ˈrænsəm/', pos: 'n.', meaning: '赎金', example: 'The police worried that the motive might be to demand a ransom from the zoo.' },
+                    { word: 'souvenir', phonetic: '/ˌsuːvəˈnɪə(r)/', pos: 'n.', meaning: '纪念品', example: 'The gift shop sold thousands of panda souvenir toys.' },
+                    { word: 'sponsor', phonetic: '/ˈspɒnsə(r)/', pos: 'n./v.', meaning: '赞助者；赞助', example: 'A large corporation was the primary sponsor of the panda exhibit.' },
+                    { word: 'veterinarian', phonetic: '/ˌvetərɪˈneəriən/', pos: 'n.', meaning: '兽医', example: 'The head veterinarian was the first to notice something was amiss.' },
+                    { word: 'zookeeper', phonetic: '/ˈzuːkiːpə(r)/', pos: 'n.', meaning: '动物园管理员', example: 'The dedicated zookeeper spent more time with the panda than with her own family.' }
+                ],
+                sentences: [
+                    { text: 'The baby panda was incredibly <span class="blank" id="blank1"></span> (可爱的).', answer: 'adorable' },
+                    { text: 'Pandas are an <span class="blank" id="blank2"></span> (濒危的) species.', answer: 'endangered' },
+                    { text: 'They worried someone might demand a <span class="blank" id="blank3"></span> (赎金).', answer: 'ransom' }
+                ]
+            },
+            {
+                id: 'Q',
+                title: '流沙疑案',
+                subtitle: 'The Quicksand Question',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'quicksand', phonetic: '/ˈkwɪksænd/', pos: 'n.', meaning: '流沙', example: 'The old map warned of quicksand in the marshy area near the river bend.' },
+                    { word: 'bog', phonetic: '/bɒɡ/', pos: 'n.', meaning: '沼泽，泥塘', example: 'What appeared to be solid ground was actually a treacherous bog.' },
+                    { word: 'caution', phonetic: '/ˈkɔːʃn/', pos: 'n.', meaning: '谨慎，小心', example: 'They proceeded with extreme caution, testing each step before putting their full weight down.' },
+                    { word: 'deceptive', phonetic: '/dɪˈseptɪv/', pos: 'adj.', meaning: '欺骗性的，造成假象的', example: 'The surface of the deceptive ground looked dry and cracked.' },
+                    { word: 'dilemma', phonetic: '/dɪˈlemə/', pos: 'n.', meaning: '困境，进退两难', example: 'They faced a dilemma: continue their search and risk danger, or turn back.' },
+                    { word: 'escape', phonetic: '/ɪˈskeɪp/', pos: 'v./n.', meaning: '逃脱，逃离', example: 'If one of them got stuck, a quick escape would be impossible.' },
+                    { word: 'hazard', phonetic: '/ˈhæzəd/', pos: 'n.', meaning: '危险，危害', example: 'The greatest natural hazard in that region wasn\'t animals, but the ground itself.' },
+                    { word: 'panic', phonetic: '/ˈpænɪk/', pos: 'n./v.', meaning: '惊慌，恐慌', example: 'The key to surviving quicksand is not to panic and make sudden movements.' },
+                    { word: 'rescue', phonetic: '/ˈreskjuː/', pos: 'v./n.', meaning: '营救，救援', example: 'They had a rescue plan and the necessary equipment, just in case.' },
+                    { word: 'shifting', phonetic: '/ˈʃɪftɪŋ/', pos: 'adj.', meaning: '移动的，变化的', example: 'The shifting sands made it impossible to mark a safe path.' },
+                    { word: 'stability', phonetic: '/stəˈbɪləti/', pos: 'n.', meaning: '稳定性', example: 'They used a long pole to test the stability of the ground ahead.' },
+                    { word: 'struggle', phonetic: '/ˈstrʌɡl/', pos: 'v.', meaning: '挣扎，奋斗', example: 'Struggling only causes a person to sink faster in quicksand.' },
+                    { word: 'submerge', phonetic: '/səbˈmɜːdʒ/', pos: 'v.', meaning: '淹没，浸没', example: 'They watched in horror as a heavy branch slowly submerged into the muck.' },
+                    { word: 'terrain', phonetic: '/təˈreɪn/', pos: 'n.', meaning: '地形，地带', example: 'The rugged terrain made the search both difficult and dangerous.' },
+                    { word: 'trap', phonetic: '/træp/', pos: 'n./v.', meaning: '陷阱；使陷入困境', example: 'The quicksand acted like a natural trap for unwary animals and people.' }
+                ],
+                sentences: [
+                    { text: 'They walked with extreme <span class="blank" id="blank1"></span> (谨慎).', answer: 'caution' },
+                    { text: 'The ground was <span class="blank" id="blank2"></span> (欺骗性的) and dangerous.', answer: 'deceptive' },
+                    { text: 'Quicksand can be a deadly <span class="blank" id="blank3"></span> (陷阱).', answer: 'trap' }
+                ]
+            },
+            {
+                id: 'R',
+                title: '赛马失踪案',
+                subtitle: 'The Runaway Racehorse',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'racehorse', phonetic: '/ˈreɪshɔːs/', pos: 'n.', meaning: '赛马', example: '"Midnight Star," the champion racehorse, vanished from his stable the night before the big race.' },
+                    { word: 'bet', phonetic: '/bet/', pos: 'n./v.', meaning: '打赌，赌注', example: 'Millions of dollars in bets were placed on the upcoming race, creating a motive for foul play.' },
+                    { word: 'competition', phonetic: '/ˌkɒmpəˈtɪʃn/', pos: 'n.', meaning: '比赛，竞争', example: 'The competition between the top stables was fierce, sometimes turning ugly.' },
+                    { word: 'foul', phonetic: '/faʊl/', pos: 'adj.', meaning: '不正当的，犯规的', example: 'The investigators looked for evidence of foul play rather than a simple escape.' },
+                    { word: 'groom', phonetic: '/ɡruːm/', pos: 'n.', meaning: '马夫', example: 'The horse\'s trusted groom was the last person to see him and became a key witness.' },
+                    { word: 'jockey', phonetic: '/ˈdʒɒki/', pos: 'n.', meaning: '职业赛马骑师', example: 'The jockey was devastated, as this race was his chance at a major title.' },
+                    { word: 'kidnap', phonetic: '/ˈkɪdnæp/', pos: 'v.', meaning: '绑架', example: 'To kidnap a famous horse required inside knowledge of the stable\'s routine.' },
+                    { word: 'odds', phonetic: '/ɒdz/', pos: 'n.', meaning: '赔率，可能性', example: 'The horse\'s disappearance caused the betting odds to change dramatically.' },
+                    { word: 'paddock', phonetic: '/ˈpædək/', pos: 'n.', meaning: '（赛马前）马的集中场', example: 'There were signs of a struggle in the paddock where the horse was last kept.' },
+                    { word: 'rival', phonetic: '/ˈraɪvl/', pos: 'n.', meaning: '竞争对手', example: 'The main rival horse owner had a lot to gain if Midnight Star didn\'t run.' },
+                    { word: 'stable', phonetic: '/ˈsteɪbl/', pos: 'n.', meaning: '马厩', example: 'Security at the stable was supposed to be tight, with cameras and guards.' },
+                    { word: 'stake', phonetic: '/steɪk/', pos: 'n.', meaning: '赌注，利害关系', example: 'With so much money at stake, the pressure to solve the case was immense.' },
+                    { word: 'suspect', phonetic: '/ˈsʌspekt/', pos: 'n.', meaning: '嫌疑犯', example: 'Everyone with access to the stable was initially considered a suspect.' },
+                    { word: 'trophy', phonetic: '/ˈtrəʊfi/', pos: 'n.', meaning: '奖杯，奖品', example: 'The coveted gold trophy would now go to another horse if Midnight Star wasn\'t found.' },
+                    { word: 'prestigious', phonetic: '/preˈstɪdʒəs/', pos: 'adj.', meaning: '有威望的，声誉高的', example: 'The race was the most prestigious event of the season.' }
+                ],
+                sentences: [
+                    { text: 'The champion <span class="blank" id="blank1"></span> (赛马) vanished before the race.', answer: 'racehorse' },
+                    { text: 'They suspected <span class="blank" id="blank2"></span> (不正当的) play was involved.', answer: 'foul' },
+                    { text: 'Someone tried to <span class="blank" id="blank3"></span> (绑架) the valuable horse.', answer: 'kidnap' }
+                ]
+            },
+            {
+                id: 'S',
+                title: '学校骨架案',
+                subtitle: 'The School Skeleton',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'skeleton', phonetic: '/ˈskelɪtn/', pos: 'n.', meaning: '骨骼，骨架', example: 'The human skeleton used for science class was missing from the biology lab.' },
+                    { word: 'anatomy', phonetic: '/əˈnætəmi/', pos: 'n.', meaning: '解剖学，解剖结构', example: 'The skeleton, nicknamed "Skelly," was an important tool for learning about human anatomy.' },
+                    { word: 'biology', phonetic: '/baɪˈɒlədʒi/', pos: 'n.', meaning: '生物学', example: 'The biology teacher reported the theft to the principal first thing in the morning.' },
+                    { word: 'responsibility', phonetic: '/rɪˌspɒnsəˈbɪləti/', pos: 'n.', meaning: '责任，职责', example: 'Taking responsibility for the prank proved difficult.' },
+                    { word: 'detention', phonetic: '/dɪˈtenʃn/', pos: 'n.', meaning: '放学后留校，关禁闭', example: 'A group of students known for pranks were given detention for questioning.' },
+                    { word: 'evidence', phonetic: '/ˈevɪdəns/', pos: 'n.', meaning: '证据', example: 'The broken lock on the cabinet was clear evidence of a break-in.' },
+                    { word: 'laboratory', phonetic: '/ləˈbɒrətri/', pos: 'n.', meaning: '实验室', example: 'The laboratory was kept locked after hours, so the thief must have had a key or picked the lock.' },
+                    { word: 'locker', phonetic: '/ˈlɒkə(r)/', pos: 'n.', meaning: '寄物柜', example: 'Rumors flew that Skelly\'s bones were hidden in someone\'s locker.' },
+                    { word: 'prank', phonetic: '/præŋk/', pos: 'n.', meaning: '恶作剧，玩笑', example: 'At first, everyone thought it was just a Halloween prank.' },
+                    { word: 'principal', phonetic: '/ˈprɪnsəpl/', pos: 'n.', meaning: '校长', example: 'The principal made an announcement, asking for the skeleton\'s safe return.' },
+                    { word: 'science', phonetic: '/ˈsaɪəns/', pos: 'n.', meaning: '科学', example: 'The science fair was coming up, and several projects were delayed without the skeleton.' },
+                    { word: 'specimen', phonetic: '/ˈspesɪmən/', pos: 'n.', meaning: '样本，标本', example: 'The old specimen was more of a historical curiosity than a medical model.' },
+                    { word: 'suspect', phonetic: '/ˈsʌspekt/', pos: 'n.', meaning: '嫌疑犯', example: 'The list of suspects included anyone who knew the lab\'s schedule.' },
+                    { word: 'theft', phonetic: '/θeft/', pos: 'n.', meaning: '偷窃', example: 'The theft caused more amusement than alarm among most of the student body.' },
+                    { word: 'vanish', phonetic: '/ˈvænɪʃ/', pos: 'v.', meaning: '消失', example: 'Skelly seemed to have vanished into thin air, along with its wooden stand.' }
+                ],
+                sentences: [
+                    { text: 'The <span class="blank" id="blank1"></span> (骨骼) was missing from the biology lab.', answer: 'skeleton' },
+                    { text: 'At first, they thought it was just a <span class="blank" id="blank2"></span> (恶作剧).', answer: 'prank' },
+                    { text: 'The <span class="blank" id="blank3"></span> (标本) was used for anatomy lessons.', answer: 'specimen' }
+                ]
+            },
+            {
+                id: 'T',
+                title: '会说话的霸王龙',
+                subtitle: 'The Talking T. Rex',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'fossil', phonetic: '/ˈfɒsl/', pos: 'n.', meaning: '化石', example: 'The museum just acquired a rare fossil of a Tyrannosaurus rex tooth.' },
+                    { word: 'animation', phonetic: '/ˌænɪˈmeɪʃn/', pos: 'n.', meaning: '动画，动画片', example: 'The new exhibit featured a lifelike animation of a T. rex that could move and roar.' },
+                    { word: 'dinosaur', phonetic: '/ˈdaɪnəsɔː(r)/', pos: 'n.', meaning: '恐龙', example: 'The dinosaur exhibit was the most popular one in the natural history museum.' },
+                    { word: 'exhibit', phonetic: '/ɪɡˈzɪbɪt/', pos: 'n.', meaning: '展览，陈列', example: 'The grand opening of the new exhibit was scheduled for the following week.' },
+                    { word: 'hoax', phonetic: '/həʊks/', pos: 'n.', meaning: '恶作剧，骗局', example: 'Someone reported that the T. rex model was "talking," but staff dismissed it as a hoax.' },
+                    { word: 'mechanical', phonetic: '/məˈkænɪkl/', pos: 'adj.', meaning: '机械的，机动的', example: 'The mechanical dinosaur was controlled by a complex computer system.' },
+                    { word: 'paleontology', phonetic: '/ˌpæliɒnˈtɒlədʒi/', pos: 'n.', meaning: '古生物学', example: 'A visiting expert in paleontology was giving a lecture at the museum.' },
+                    { word: 'prehistoric', phonetic: '/ˌpriːhɪˈstɒrɪk/', pos: 'adj.', meaning: '史前的', example: 'The models showed the prehistoric world in vivid detail.' },
+                    { word: 'robot', phonetic: '/ˈrəʊbɒt/', pos: 'n.', meaning: '机器人', example: 'The moving T. rex was essentially a very sophisticated robot.' },
+                    { word: 'skeleton', phonetic: '/ˈskelɪtn/', pos: 'n.', meaning: '骨骼，骨架', example: 'A complete T. rex skeleton stood in the center of the hall.' },
+                    { word: 'speaker', phonetic: '/ˈspiːkə(r)/', pos: 'n.', meaning: '扬声器，喇叭', example: 'The "talking" was traced to a hidden speaker someone had planted inside the model.' },
+                    { word: 'technology', phonetic: '/tekˈnɒlədʒi/', pos: 'n.', meaning: '技术，科技', example: 'The exhibit used the latest technology to bring dinosaurs to life.' },
+                    { word: 'theory', phonetic: '/ˈθɪəri/', pos: 'n.', meaning: '学说，理论', example: 'One theory was that a rival museum was trying to sabotage the opening.' },
+                    { word: 'tour', phonetic: '/tʊə(r)/', pos: 'n./v.', meaning: '参观，游览', example: 'They joined a guided tour to learn more about the creatures.' },
+                    { word: 'impressive', phonetic: '/ɪmˈpresɪv/', pos: 'adj.', meaning: '令人赞叹的，令人敬佩的', example: 'The overall exhibit was truly impressive.' }
+                ],
+                sentences: [
+                    { text: 'They found a rare <span class="blank" id="blank1"></span> (化石) of a T. rex tooth.', answer: 'fossil' },
+                    { text: 'The moving dinosaur was actually a <span class="blank" id="blank2"></span> (机械的) model.', answer: 'mechanical' },
+                    { text: 'Some thought the talking was a <span class="blank" id="blank3"></span> (骗局).', answer: 'hoax' }
+                ]
+            },
+            {
+                id: 'U',
+                title: '不受欢迎的独角兽',
+                subtitle: 'The Unwelcome Unicorn',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'unicorn', phonetic: '/ˈjuːnɪkɔːn/', pos: 'n.', meaning: '（传说中的）独角兽', example: 'The town\'s spring festival mascot was a giant, glittery unicorn float.' },
+                    { word: 'controversy', phonetic: '/ˈkɒntrəvɜːsi/', pos: 'n.', meaning: '争议，争论', example: 'The choice of the unicorn caused a silly but serious controversy among the town committees.' },
+                    { word: 'costume', phonetic: '/ˈkɒstjuːm/', pos: 'n.', meaning: '戏服，服装', example: 'Someone stole the giant unicorn costume head from the parade storage room.' },
+                    { word: 'decoration', phonetic: '/ˌdekəˈreɪʃn/', pos: 'n.', meaning: '装饰，装饰品', example: 'All the decorations for the parade had a magical fairy-tale theme.' },
+                    { word: 'festival', phonetic: '/ˈfestɪvl/', pos: 'n.', meaning: '节日，喜庆日', example: 'The annual festival was the biggest event of the year for the small town.' },
+                    { word: 'float', phonetic: '/fləʊt/', pos: 'n.', meaning: '彩车，花车', example: 'The unicorn float now looked ridiculous and headless.' },
+                    { word: 'mascot', phonetic: '/ˈmæskɒt/', pos: 'n.', meaning: '吉祥物', example: 'The unicorn was supposed to be the mascot for the children\'s charity fundraiser.' },
+                    { word: 'parade', phonetic: '/pəˈreɪd/', pos: 'n.', meaning: '游行', example: 'The fate of the parade was in jeopardy just two days before the event.' },
+                    { word: 'prank', phonetic: '/præŋk/', pos: 'n.', meaning: '恶作剧', example: 'At first, everyone assumed it was just a prank by high school students.' },
+                    { word: 'protest', phonetic: '/ˈprəʊtest/', pos: 'n./v.', meaning: '抗议', example: 'A group had protested the unicorn, saying a historical figure would be more appropriate.' },
+                    { word: 'rival', phonetic: '/ˈraɪvl/', pos: 'n.', meaning: '竞争对手', example: 'The mayor\'s main political rival had publicly mocked the unicorn idea.' },
+                    { word: 'sabotage', phonetic: '/ˈsæbətɑːʒ/', pos: 'n.', meaning: '蓄意破坏', example: 'The act seemed like deliberate sabotage aimed at ruining the festival chairman\'s plans.' },
+                    { word: 'tradition', phonetic: '/trəˈdɪʃn/', pos: 'n.', meaning: '传统', example: 'Some argued that a dragon was more in line with the town\'s tradition.' },
+                    { word: 'vandalism', phonetic: '/ˈvændəlɪzəm/', pos: 'n.', meaning: '故意破坏公共财物', example: 'The police were treating the theft as an act of vandalism.' }
+                ],
+                sentences: [
+                    { text: 'The unicorn caused quite a <span class="blank" id="blank1"></span> (争议).', answer: 'controversy' },
+                    { text: 'Someone stole the unicorn <span class="blank" id="blank2"></span> (戏服).', answer: 'costume' },
+                    { text: 'Some thought it was an act of <span class="blank" id="blank3"></span> (蓄意破坏).', answer: 'sabotage' }
+                ]
+            },
+            {
+                id: 'V',
+                title: '吸血鬼的假期',
+                subtitle: 'The Vampire\'s Vacation',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'vampire', phonetic: '/ˈvæmpaɪə(r)/', pos: 'n.', meaning: '吸血鬼', example: 'A mysterious guest dressed like a vampire was causing a stir at the Alpine resort.' },
+                    { word: 'coffin', phonetic: '/ˈkɒfɪn/', pos: 'n.', meaning: '棺材', example: 'The guest requested that all mirrors be removed from his room and asked odd questions about coffin-shaped boxes.' },
+                    { word: 'eccentric', phonetic: '/ɪkˈsentrɪk/', pos: 'adj.', meaning: '古怪的，异乎寻常的', example: 'The staff dismissed him as just another rich, eccentric tourist.' },
+                    { word: 'folkloric', phonetic: '/ˈfəʊklɔːrɪk/', pos: 'adj.', meaning: '民间传说的', example: 'His behavior matched many folkloric tales about vampires.' },
+                    { word: 'garlic', phonetic: '/ˈɡɑːlɪk/', pos: 'n.', meaning: '大蒜', example: 'He refused to eat any food seasoned with garlic, which seemed like an odd allergy.' },
+                    { word: 'gothic', phonetic: '/ˈɡɒθɪk/', pos: 'adj.', meaning: '哥特式的，恐怖的', example: 'He had a gothic sense of style, wearing only black and high-collared capes.' },
+                    { word: 'legend', phonetic: '/ˈledʒənd/', pos: 'n.', meaning: '传说', example: 'Local legend said a nobleman with a "blood disease" had lived in the castle above the town centuries ago.' },
+                    { word: 'nightmare', phonetic: '/ˈnaɪtmeə(r)/', pos: 'n.', meaning: '噩梦', example: 'His nocturnal habits gave the maids nightmares.' },
+                    { word: 'nocturnal', phonetic: '/nɒkˈtɜːnl/', pos: 'adj.', meaning: '夜间发生的', example: 'The guest was strictly nocturnal, only leaving his room after sunset.' },
+                    { word: 'pale', phonetic: '/peɪl/', pos: 'adj.', meaning: '苍白的', example: 'His skin was unusually pale, as if he never saw the sun.' },
+                    { word: 'superstition', phonetic: '/ˌsuːpəˈstɪʃn/', pos: 'n.', meaning: '迷信', example: 'The kids were more intrigued than scared, treating it as a puzzle rather than a superstition.' },
+                    { word: 'suspicion', phonetic: '/səˈspɪʃn/', pos: 'n.', meaning: '怀疑', example: 'Their suspicion turned to amusement when they discovered the guest\'s true profession.' },
+                    { word: 'tourist', phonetic: '/ˈtʊərɪst/', pos: 'n.', meaning: '游客', example: 'He claimed to be a tourist interested in the region\'s medieval history.' },
+                    { word: 'tradition', phonetic: '/trəˈdɪʃn/', pos: 'n.', meaning: '传统', example: 'His odd requests were explained as part of a family tradition.' }
+                ],
+                sentences: [
+                    { text: 'The <span class="blank" id="blank1"></span> (古怪的) guest dressed like a vampire.', answer: 'eccentric' },
+                    { text: 'He was strictly <span class="blank" id="blank2"></span> (夜间发生的) in his habits.', answer: 'nocturnal' },
+                    { text: 'His skin was unusually <span class="blank" id="blank3"></span> (苍白的).', answer: 'pale' }
+                ]
+            },
+            {
+                id: 'W',
+                title: '白狼之谜',
+                subtitle: 'The White Wolf',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'wolf', phonetic: '/wʊlf/', pos: 'n.', meaning: '狼', example: 'Sightings of a rare, pure white wolf in the nearby national park had everyone talking.' },
+                    { word: 'alpha', phonetic: '/ˈælfə/', pos: 'n.', meaning: '（狼群中）居领导地位的雄狼', example: 'Wildlife experts believed it might be a lone alpha male searching for a new territory.' },
+                    { word: 'camping', phonetic: '/ˈkæmpɪŋ/', pos: 'n.', meaning: '露营', example: 'Their camping trip turned into an unexpected wildlife adventure.' },
+                    { word: 'canine', phonetic: '/ˈkeɪnaɪn/', pos: 'n./adj.', meaning: '犬；犬科的', example: 'The tracks were clearly canine, but much larger than a dog\'s.' },
+                    { word: 'conservation', phonetic: '/ˌkɒnsəˈveɪʃn/', pos: 'n.', meaning: '保护', example: 'The park rangers were thrilled, as it was a conservation success story.' },
+                    { word: 'endangered', phonetic: '/ɪnˈdeɪndʒəd/', pos: 'adj.', meaning: '濒危的', example: 'The species was once endangered in this region.' },
+                    { word: 'habitat', phonetic: '/ˈhæbɪtæt/', pos: 'n.', meaning: '栖息地', example: 'The wolf\'s appearance meant the local habitat was healthy enough to support it.' },
+                    { word: 'howl', phonetic: '/haʊl/', pos: 'n./v.', meaning: '嗥叫（声）', example: 'At night, they heard a lonely howl echoing through the valley.' },
+                    { word: 'myth', phonetic: '/mɪθ/', pos: 'n.', meaning: '神话，虚构的事', example: 'Some older residents thought the white wolf was just a myth.' },
+                    { word: 'pack', phonetic: '/pæk/', pos: 'n.', meaning: '（野兽的）一群', example: 'A single wolf is rarely seen; they usually live in a pack.' },
+                    { word: 'predator', phonetic: '/ˈpredətə(r)/', pos: 'n.', meaning: '捕食者', example: 'As a top predator, the wolf played a crucial role in the ecosystem.' },
+                    { word: 'ranger', phonetic: '/ˈreɪndʒə(r)/', pos: 'n.', meaning: '护林员', example: 'The ranger warned them not to approach or try to feed any wild animal.' },
+                    { word: 'species', phonetic: '/ˈspiːʃiːz/', pos: 'n.', meaning: '物种', example: 'Protecting a keystone species like the wolf helps many other animals.' },
+                    { word: 'wilderness', phonetic: '/ˈwɪldənəs/', pos: 'n.', meaning: '荒野，自然保护区', example: 'The deep wilderness of the park was the perfect hiding place.' },
+                    { word: 'wildlife', phonetic: '/ˈwaɪldlaɪf/', pos: 'n.', meaning: '野生动物', example: 'It was an incredible wildlife encounter they would never forget.' }
+                ],
+                sentences: [
+                    { text: 'They heard a wolf <span class="blank" id="blank1"></span> (嗥叫) at night.', answer: 'howl' },
+                    { text: 'The wolf was a top <span class="blank" id="blank2"></span> (捕食者) in the ecosystem.', answer: 'predator' },
+                    { text: 'The park <span class="blank" id="blank3"></span> (护林员) warned them to keep their distance.', answer: 'ranger' }
+                ]
+            },
+            {
+                id: 'X',
+                title: 'X光片涂改案',
+                subtitle: 'The X\'ed-out X-ray',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'x-ray', phonetic: '/ˈeks reɪ/', pos: 'n.', meaning: 'X光片', example: 'A patient\'s important x-ray file went missing from the hospital records room.' },
+                    { word: 'appointment', phonetic: '/əˈpɔɪntmənt/', pos: 'n.', meaning: '预约，约会', example: 'The patient had an appointment with a specialist the next day and needed the films.' },
+                    { word: 'confidential', phonetic: '/ˌkɒnfɪˈdenʃl/', pos: 'adj.', meaning: '机密的，保密的', example: 'Patient records are strictly confidential, making the theft a serious breach.' },
+                    { word: 'diagnosis', phonetic: '/ˌdaɪəɡˈnəʊsɪs/', pos: 'n.', meaning: '诊断', example: 'The x-ray was crucial for an accurate diagnosis.' },
+                    { word: 'file', phonetic: '/faɪl/', pos: 'n.', meaning: '档案，文件夹', example: 'The file wasn\'t just misplaced; it had been deliberately removed.' },
+                    { word: 'hospital', phonetic: '/ˈhɒspɪtl/', pos: 'n.', meaning: '医院', example: 'Security in the hospital was increased after the incident.' },
+                    { word: 'medical', phonetic: '/ˈmedɪkl/', pos: 'adj.', meaning: '医疗的，医学的', example: 'It seemed like an inside job, as only staff had access to the medical archives.' },
+                    { word: 'mysterious', phonetic: '/mɪˈstɪəriəs/', pos: 'adj.', meaning: '神秘的', example: 'A mysterious "X" was marked on the log sheet next to the patient\'s name.' },
+                    { word: 'patient', phonetic: '/ˈpeɪʃnt/', pos: 'n.', meaning: '病人', example: 'The patient was understandably anxious and confused.' },
+                    { word: 'radiology', phonetic: '/ˌreɪdiˈɒlədʒi/', pos: 'n.', meaning: '放射学', example: 'The radiology department was in an uproar.' },
+                    { word: 'record', phonetic: '/ˈrekɔːd/', pos: 'n.', meaning: '记录，档案', example: 'Tampering with a medical record is a criminal offense.' },
+                    { word: 'scan', phonetic: '/skæn/', pos: 'n./v.', meaning: '扫描', example: 'The scan showed something unusual that required further review.' },
+                    { word: 'staff', phonetic: '/stɑːf/', pos: 'n.', meaning: '全体职员', example: 'All staff members who were on duty that night were questioned.' },
+                    { word: 'theft', phonetic: '/θeft/', pos: 'n.', meaning: '偷窃', example: 'The theft was discovered when the doctor went to review the films.' }
+                ],
+                sentences: [
+                    { text: 'The patient\'s <span class="blank" id="blank1"></span> (诊断) depended on the x-ray.', answer: 'diagnosis' },
+                    { text: 'Medical records are <span class="blank" id="blank2"></span> (机密的).', answer: 'confidential' },
+                    { text: 'The <span class="blank" id="blank3"></span> (扫描) showed something unusual.', answer: 'scan' }
+                ]
+            },
+            {
+                id: 'Y',
+                title: '黄色游艇案',
+                subtitle: 'The Yellow Yacht',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'yacht', phonetic: '/jɒt/', pos: 'n.', meaning: '快艇，游艇', example: 'A famous movie star\'s bright yellow yacht was docked in the marina.' },
+                    { word: 'captain', phonetic: '/ˈkæptɪn/', pos: 'n.', meaning: '船长', example: 'The captain reported that a valuable piece of nautical equipment was stolen overnight.' },
+                    { word: 'crew', phonetic: '/kruː/', pos: 'n.', meaning: '全体船员', example: 'The crew was busy preparing for a weekend cruise.' },
+                    { word: 'dock', phonetic: '/dɒk/', pos: 'n./v.', meaning: '码头；停靠', example: 'The yacht was docked at the most exclusive slip in the marina.' },
+                    { word: 'famous', phonetic: '/ˈfeɪməs/', pos: 'adj.', meaning: '著名的', example: 'The famous owner was known for throwing lavish parties on board.' },
+                    { word: 'harbor', phonetic: '/ˈhɑːbə(r)/', pos: 'n.', meaning: '海港，港口', example: 'The harbor master helped coordinate security after the theft.' },
+                    { word: 'marina', phonetic: '/məˈriːnə/', pos: 'n.', meaning: '小船坞，游艇停泊区', example: 'Security at the marina was supposed to be tight, with cameras and patrols.' },
+                    { word: 'nautical', phonetic: '/ˈnɔːtɪkl/', pos: 'adj.', meaning: '航海的，船舶的', example: 'The stolen item was a rare antique nautical instrument.' },
+                    { word: 'sailor', phonetic: '/ˈseɪlə(r)/', pos: 'n.', meaning: '水手，海员', example: 'An old sailor at a nearby boat told them he saw something suspicious.' },
+                    { word: 'stowaway', phonetic: '/ˈstəʊəweɪ/', pos: 'n.', meaning: '偷渡者', example: 'They even checked for a potential stowaway, but found no one.' },
+                    { word: 'thief', phonetic: '/θiːf/', pos: 'n.', meaning: '贼，小偷', example: 'The thief must have approached by water to avoid the main gate.' },
+                    { word: 'vessel', phonetic: '/ˈvesl/', pos: 'n.', meaning: '船，舰', example: 'The luxurious vessel was like a floating mansion.' },
+                    { word: 'voyage', phonetic: '/ˈvɔɪɪdʒ/', pos: 'n.', meaning: '航行，航海', example: 'The planned voyage had to be postponed due to the investigation.' }
+                ],
+                sentences: [
+                    { text: 'The <span class="blank" id="blank1"></span> (船长) reported the theft.', answer: 'captain' },
+                    { text: 'The yacht was docked at the <span class="blank" id="blank2"></span> (码头).', answer: 'dock' },
+                    { text: 'The planned <span class="blank" id="blank3"></span> (航行) had to be postponed.', answer: 'voyage' }
+                ]
+            },
+            {
+                id: 'Z',
+                title: '僵尸区域案',
+                subtitle: 'The Zombie Zone',
+                difficulty: '高级',
+                completed: false,
+                words: [
+                    { word: 'zombie', phonetic: '/ˈzɒmbi/', pos: 'n.', meaning: '僵尸', example: 'The low-budget horror film about zombies brought an eerie atmosphere to the quiet town.' },
+                    { word: 'apocalypse', phonetic: '/əˈpɒkəlɪps/', pos: 'n.', meaning: '世界末日，大灾难', example: 'The movie\'s plot centered on a zombie apocalypse that overran the world.' },
+                    { word: 'carnival', phonetic: '/ˈkɑːnɪvl/', pos: 'n.', meaning: '（流动）游乐场；嘉年华', example: 'Some residents mistook the actors in makeup for part of a strange carnival act.' },
+                    { word: 'costume', phonetic: '/ˈkɒstjuːm/', pos: 'n.', meaning: '戏服，服装', example: 'The theft of a key zombie costume brought the entire film production to a sudden halt.' },
+                    { word: 'director', phonetic: '/dəˈrektə(r)/', pos: 'n.', meaning: '导演', example: 'The frantic director announced a reward for the costume\'s safe return.' },
+                    { word: 'enthusiast', phonetic: '/ɪnˈθjuːziæst/', pos: 'n.', meaning: '爱好者，热心者', example: 'A local horror film enthusiast seemed to know a little too much about the production\'s schedule.' },
+                    { word: 'hysteria', phonetic: '/hɪˈstɪəriə/', pos: 'n.', meaning: '歇斯底里，不可抑止的兴奋', example: 'The rumor of a "real" zombie caused a wave of playful hysteria among some younger teenagers.' },
+                    { word: 'makeup', phonetic: '/ˈmeɪkʌp/', pos: 'n.', meaning: '化妆，化妆品', example: 'The special effects makeup was so convincing that it caused a few genuine screams.' },
+                    { word: 'production', phonetic: '/prəˈdʌkʃn/', pos: 'n.', meaning: '制作，生产；电影制片', example: 'The low-budget production couldn\'t afford many delays or replacements.' },
+                    { word: 'prop', phonetic: '/prɒp/', pos: 'n.', meaning: '（戏剧或电影中的）道具', example: 'The missing costume wasn\'t just clothing; it was a crucial prop for the final scene.' },
+                    { word: 'script', phonetic: '/skrɪpt/', pos: 'n.', meaning: '剧本', example: 'According to the script, the hero\'s final confrontation was with the zombie wearing that exact costume.' },
+                    { word: 'set', phonetic: '/set/', pos: 'n.', meaning: '（电影、戏剧的）拍摄场地', example: 'Security on the set was supposed to be tight to prevent fans from sneaking in.' },
+                    { word: 'simulate', phonetic: '/ˈsɪmjuleɪt/', pos: 'v.', meaning: '模仿，模拟', example: 'The actors had to simulate the slow, shuffling walk of the undead.' },
+                    { word: 'special effects', phonetic: '/ˌspeʃl ɪˈfekts/', pos: 'n.', meaning: '特技效果', example: 'Despite the low budget, the special effects team was praised for its creative work.' },
+                    { word: 'studio', phonetic: '/ˈstjuːdiəʊ/', pos: 'n.', meaning: '电影制片厂', example: 'An executive from the financing studio arrived to assess the situation.' }
+                ],
+                sentences: [
+                    { text: 'The movie was about a zombie <span class="blank" id="blank1"></span> (世界末日).', answer: 'apocalypse' },
+                    { text: 'The <span class="blank" id="blank2"></span> (导演) announced a reward for the missing costume.', answer: 'director' },
+                    { text: 'The costume was a crucial <span class="blank" id="blank3"></span> (道具) for the final scene.', answer: 'prop' }
+                ]
+            }
+        ];
+
+        // 游戏状态
+        const gameState = {
+            currentChapterIndex: 0,
+            currentChapter: null,
+            chapterScores: {}, // 记录每个章节的得分
+            chapterPerfect: {}, // 记录每个章节是否一次性全对
+            totalScore: 0,
+            totalChapters: chaptersData.length,
+            currentTask: 'investigation',
+            points: 1245,
+            wrongWords: new Set(), // 记录错误的单词
+            allChaptersCompleted: false
+        };
+
+        // 奖励语数组
+        const praiseMessages = [
+            "Excellent!",
+            "Perfect!",
+            "Flawless!",
+            "Awesome!",
+            "Amazing!",
+            "Fantastic!",
+            "Well done!",
+            "Nicely done!",
+            "Impressive!"
+        ];
+
+        // 幸运转盘奖品
+        const wheelPrizes = [
+            "奖2元",
+            "奖1元",
+            "水一瓶",
+            "蛋糕一块",
+            "颠球5分钟",
+            "罚1元",
+            "罚两元",
+            "默写单词"
+        ];
+
+        // 转盘颜色
+        const wheelColors = [
+            '#FF6B6B', '#4ECDC4', '#95E77E', '#FFD166',
+            '#118AB2', '#EF476F', '#06D6A0', '#FFD166'
+        ];
+
+        // 转盘状态
+        let wheelSpinning = false;
+        let wheelAngle = 0;
+        let wheelSpeed = 0;
+        let wheelAnimationId = null;
+        let selectedPrizeIndex = -1;
+
+        // 当前选择的章节
+        let currentChapter = chaptersData[0];
+        
+        // 配对颜色数组
+        const pairColors = ['pair-red', 'pair-blue', 'pair-green'];
+        let currentPairIndex = 0;
+        let colorMap = new Map(); // 存储单词对应的颜色类
+        
+        // 密码破译相关
+        let currentDecodingWords = [];
+        
+        // 任务完成状态
+        const taskCompletion = {
+            investigation: false,
+            matching: false,
+            decoding: false,
+            challenge: false
+        };
+        
+        // 句子填空答案
+        let sentenceAnswers = {};
+        
+        // 密码破译答案
+        let decodingAnswers = {};
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 初始化游戏状态
+            gameState.currentChapter = chaptersData[0];
+            chaptersData.forEach((chapter, index) => {
+                gameState.chapterScores[chapter.id] = 0;
+                gameState.chapterPerfect[chapter.id] = false;
+                // 初始化句子填空答案
+                sentenceAnswers[chapter.id] = {};
+                // 初始化密码破译答案
+                decodingAnswers[chapter.id] = {};
+            });
+            
+            // 生成章节列表
+            renderChaptersList();
+            
+            // 加载当前章节内容
+            loadChapterContent(currentChapter);
+            
+            // 设置标签页切换
+            setupTabSwitching();
+            
+            // 设置游戏交互
+            setupGameInteractions();
+            
+            // 初始化颜色映射
+            resetColorMap();
+            
+            // 初始化转盘
+            drawWheel();
+            
+            // 更新统计信息
+            updateStats();
+        });
+        
+        // 重置颜色映射
+        function resetColorMap() {
+            colorMap.clear();
+            currentPairIndex = 0;
+        }
+        
+        // 获取下一个配对颜色
+        function getNextPairColor() {
+            const color = pairColors[currentPairIndex % pairColors.length];
+            currentPairIndex++;
+            return color;
+        }
+        
+        // 渲染章节列表
+        function renderChaptersList() {
+            const chaptersList = document.getElementById('chaptersList');
+            chaptersList.innerHTML = '';
+            
+            chaptersData.forEach(chapter => {
+                const chapterItem = document.createElement('div');
+                chapterItem.className = `chapter-item ${chapter.id === currentChapter.id ? 'active' : ''} ${chapter.completed ? 'completed' : ''}`;
+                chapterItem.innerHTML = `
+                    <div class="chapter-title">${chapter.id} - ${chapter.title}</div>
+                    <div class="chapter-status">${chapter.completed ? '已解决' : '待调查'}</div>
+                `;
+                
+                chapterItem.addEventListener('click', function() {
+                    // 更新当前章节
+                    currentChapter = chapter;
+                    gameState.currentChapterIndex = chaptersData.findIndex(c => c.id === chapter.id);
+                    
+                    // 更新章节列表的激活状态
+                    document.querySelectorAll('.chapter-item').forEach(item => {
+                        item.classList.remove('active');
+                        item.classList.remove('selected');
+                    });
+                    chapterItem.classList.add('active');
+                    chapterItem.classList.add('selected'); // 添加点击后的黄色效果
+                    
+                    // 重置任务完成状态
+                    resetTaskCompletion();
+                    
+                    // 加载章节内容
+                    loadChapterContent(chapter);
+                    
+                    // 2秒后移除黄色效果
+                    setTimeout(() => {
+                        chapterItem.classList.remove('selected');
+                    }, 2000);
+                });
+                
+                chaptersList.appendChild(chapterItem);
+            });
+            
+            // 检查是否所有章节都完成了
+            const allCompleted = chaptersData.every(chapter => chapter.completed);
+            if (allCompleted && !gameState.allChaptersCompleted) {
+                gameState.allChaptersCompleted = true;
+                document.getElementById('completionButton').style.display = 'block';
+            }
+        }
+        
+        // 重置任务完成状态
+        function resetTaskCompletion() {
+            for (let task in taskCompletion) {
+                taskCompletion[task] = false;
+            }
+        }
+        
+        // 加载章节内容
+        function loadChapterContent(chapter) {
+            // 更新案件标题
+            document.querySelector('.case-title').innerHTML = `${chapter.id} - ${chapter.title} <span class="difficulty-badge">${chapter.difficulty}</span>`;
+            document.querySelector('.case-subtitle').textContent = chapter.subtitle;
+            
+            // 清空单词卡片区域
+            const wordCardsContainer = document.getElementById('wordCardsContainer');
+            wordCardsContainer.innerHTML = '';
+            
+            // 生成单词卡片（显示所有单词）
+            chapter.words.forEach(wordData => {
+                const wordCard = document.createElement('div');
+                wordCard.className = 'word-card';
+                wordCard.innerHTML = `
+                    <div class="word-header">
+                        <div>
+                            <div class="word">${wordData.word}</div>
+                            <div class="phonetic">${wordData.phonetic}</div>
+                        </div>
+                        <div class="pos">${wordData.pos}</div>
+                    </div>
+                    <div class="meaning">${wordData.meaning}</div>
+                    <div class="example">${wordData.example}</div>
+                `;
+                
+                // 添加点击效果
+                wordCard.addEventListener('click', function() {
+                    this.classList.toggle('clicked');
+                });
+                
+                wordCardsContainer.appendChild(wordCard);
+            });
+            
+            // 更新记忆测试选项
+            updateMemoryTestOptions(chapter);
+            
+            // 更新句子填空选项
+            updateSentenceOptions(chapter);
+            
+            // 更新配对卡片
+            updateMatchingCards(chapter);
+            
+            // 更新密码破译选项
+            updateDecodingOptions(chapter);
+            
+            // 更新挑战选项
+            updateChallengeOptions(chapter);
+            
+            // 重置所有游戏状态
+            resetGameStates();
+            
+            // 重置颜色映射
+            resetColorMap();
+            
+            // 重置答案
+            sentenceAnswers[chapter.id] = {};
+            decodingAnswers[chapter.id] = {};
+        }
+        
+        // 更新记忆测试选项
+        function updateMemoryTestOptions(chapter) {
+            const wordList = document.getElementById('memoryTestOptions');
+            wordList.innerHTML = '';
+            
+            // 添加正确选项（选择80%的单词）
+            const totalWords = chapter.words.length;
+            const wordsToUse = Math.ceil(totalWords * 0.8);
+            const wordsForMemory = chapter.words.slice(0, wordsToUse);
+            
+            wordsForMemory.forEach(wordData => {
+                const wordTag = document.createElement('div');
+                wordTag.className = 'word-tag';
+                wordTag.textContent = wordData.word;
+                wordTag.dataset.correct = 'true';
+                
+                wordTag.addEventListener('click', function() {
+                    this.classList.toggle('selected');
+                });
+                
+                wordList.appendChild(wordTag);
+            });
+            
+            // 添加一些干扰选项
+            const distractors = ['happy', 'run', 'book', 'fast', 'school', 'teacher', 'student', 'classroom'];
+            distractors.forEach(word => {
+                const wordTag = document.createElement('div');
+                wordTag.className = 'word-tag';
+                wordTag.textContent = word;
+                wordTag.dataset.correct = 'false';
+                
+                wordTag.addEventListener('click', function() {
+                    this.classList.toggle('selected');
+                });
+                
+                wordList.appendChild(wordTag);
+            });
+            
+            // 随机排序选项
+            for (let i = wordList.children.length; i >= 0; i--) {
+                wordList.appendChild(wordList.children[Math.random() * i | 0]);
+            }
+        }
+        
+        // 更新句子填空选项
+        function updateSentenceOptions(chapter) {
+            const sentenceOptions = document.getElementById('sentenceOptions');
+            const sentenceBlanks = document.getElementById('sentenceBlanks');
+            sentenceOptions.innerHTML = '';
+            sentenceBlanks.innerHTML = '';
+            
+            // 如果没有句子数据，使用默认句子
+            const sentences = chapter.sentences || [
+                { text: 'The <span class="blank" id="blank1"></span> was missing.', answer: chapter.words[0]?.word || 'word1' },
+                { text: 'They found a <span class="blank" id="blank2"></span> clue.', answer: chapter.words[1]?.word || 'word2' },
+                { text: 'The <span class="blank" id="blank3"></span> was mysterious.', answer: chapter.words[2]?.word || 'word3' }
+            ];
+            
+            // 生成句子空白
+            sentences.forEach((sentence, index) => {
+                const blankId = `blank${index + 1}`;
+                const sentenceBlank = document.createElement('div');
+                sentenceBlank.className = 'sentence-blank';
+                sentenceBlank.innerHTML = sentence.text;
+                sentenceBlanks.appendChild(sentenceBlank);
+                
+                // 初始化答案
+                sentenceAnswers[chapter.id][blankId] = '';
+            });
+            
+            // 创建选项数组 - 包含正确答案和其他干扰项
+            const optionsArray = [];
+            
+            // 添加正确答案
+            sentences.forEach(sentence => {
+                const wordData = chapter.words.find(w => w.word.toLowerCase() === sentence.answer.toLowerCase());
+                if (wordData) {
+                    const option = document.createElement('div');
+                    option.className = 'option';
+                    option.textContent = wordData.word;
+                    option.dataset.word = wordData.word;
+                    option.dataset.correct = 'true';
+                    
+                    option.addEventListener('click', function() {
+                        // 标记这个选项为选中状态
+                        const allOptions = document.querySelectorAll('#sentenceOptions .option');
+                        allOptions.forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                        
+                        // 让用户选择要填充的空白
+                        showBlankSelection(chapter.id, this.dataset.word);
+                    });
+                    
+                    optionsArray.push(option);
+                }
+            });
+            
+            // 从当前章节中添加其他单词作为干扰项
+            const allWords = chapter.words.map(w => w.word);
+            const usedWords = sentences.map(s => s.answer);
+            const availableWords = allWords.filter(word => !usedWords.includes(word.toLowerCase()));
+            
+            // 添加干扰项（从可用单词中随机选择）
+            const numDistractors = Math.min(availableWords.length, 5);
+            for (let i = 0; i < numDistractors; i++) {
+                const randomIndex = Math.floor(Math.random() * availableWords.length);
+                const word = availableWords[randomIndex];
+                
+                const option = document.createElement('div');
+                option.className = 'option';
+                option.textContent = word;
+                option.dataset.word = word;
+                option.dataset.correct = 'false';
+                
+                option.addEventListener('click', function() {
+                    // 标记这个选项为选中状态
+                    const allOptions = document.querySelectorAll('#sentenceOptions .option');
+                    allOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    
+                    // 让用户选择要填充的空白
+                    showBlankSelection(chapter.id, this.dataset.word);
+                });
+                
+                optionsArray.push(option);
+                
+                // 从可用单词中移除已使用的单词
+                availableWords.splice(randomIndex, 1);
+            }
+            
+            // 随机排序选项
+            for (let i = optionsArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [optionsArray[i], optionsArray[j]] = [optionsArray[j], optionsArray[i]];
+            }
+            
+            // 将选项添加到页面
+            optionsArray.forEach(option => {
+                sentenceOptions.appendChild(option);
+            });
+        }
+        
+        // 显示空白选择
+        function showBlankSelection(chapterId, word) {
+            const modal = document.getElementById('resultModal');
+            const title = document.getElementById('resultTitle');
+            const message = document.getElementById('resultMessage');
+            
+            title.textContent = '选择填空位置';
+            
+            // 获取当前章节的句子
+            const chapter = chaptersData.find(c => c.id === chapterId);
+            const sentences = chapter.sentences || [
+                { text: 'The ___ was missing.', answer: chapter.words[0]?.word || 'word1' },
+                { text: 'They found a ___ clue.', answer: chapter.words[1]?.word || 'word2' },
+                { text: 'The ___ was mysterious.', answer: chapter.words[2]?.word || 'word3' }
+            ];
+            
+            let buttonsHtml = '';
+            sentences.forEach((sentence, index) => {
+                const blankId = `blank${index + 1}`;
+                const sentenceText = sentence.text.replace(/<span[^>]*>.*?<\/span>/, '___');
+                buttonsHtml += `<button class="btn" style="margin: 5px;" onclick="fillBlank('${chapterId}', '${blankId}', '${word}')">空白${index + 1}: ${sentenceText}</button><br>`;
+            });
+            
+            message.innerHTML = `
+                您选择了单词: <strong>${word}</strong><br><br>
+                请选择要填充的空白处:<br><br>
+                ${buttonsHtml}
+            `;
+            modal.style.display = 'flex';
+        }
+        
+        // 填充空白（全局函数，供HTML按钮调用）
+        window.fillBlank = function(chapterId, blankId, word) {
+            // 检查是否是当前章节
+            if (chapterId !== currentChapter.id) {
+                showResultModal('错误：章节不匹配！', false);
+                return;
+            }
+            
+            document.getElementById(blankId).textContent = word;
+            sentenceAnswers[chapterId][blankId] = word;
+            closeResultModal();
+            
+            // 移除所有选项的选中状态
+            document.querySelectorAll('#sentenceOptions .option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+        };
+        
+        // 更新配对卡片
+        function updateMatchingCards(chapter) {
+            const matchingCards = document.getElementById('matchingCards');
+            matchingCards.innerHTML = '';
+            
+            // 使用当前章节80%的单词
+            const totalWords = chapter.words.length;
+            const wordsToUse = Math.ceil(totalWords * 0.8);
+            let wordsForMatching = chapter.words.slice(0, wordsToUse);
+            
+            // 确保包含"线索分析"中错误的单词
+            const wrongWordsArray = Array.from(gameState.wrongWords);
+            if (wrongWordsArray.length > 0) {
+                // 添加错误的单词到配对列表中
+                wrongWordsArray.forEach(wrongWord => {
+                    const wordData = chapter.words.find(w => w.word === wrongWord);
+                    if (wordData && !wordsForMatching.find(w => w.word === wrongWord)) {
+                        // 如果单词不在配对列表中，添加它（替换最后一个）
+                        if (wordsForMatching.length >= wordsToUse) {
+                            wordsForMatching.pop();
+                        }
+                        wordsForMatching.push(wordData);
+                    }
+                });
+            }
+            
+            // 更新总配对数显示
+            const totalPairs = wordsForMatching.length;
+            document.getElementById('totalPairs').textContent = totalPairs;
+            
+            // 重置颜色映射
+            resetColorMap();
+            
+            // 创建单词卡片和释义卡片
+            wordsForMatching.forEach(wordData => {
+                // 为这个单词分配一个颜色
+                const colorClass = getNextPairColor();
+                colorMap.set(wordData.word, colorClass);
+                
+                // 单词卡片
+                const wordCard = document.createElement('div');
+                wordCard.className = 'word-tag matching-card';
+                wordCard.textContent = wordData.word;
+                wordCard.dataset.type = 'word';
+                wordCard.dataset.match = wordData.word;
+                wordCard.dataset.color = colorClass;
+                
+                // 释义卡片
+                const meaningCard = document.createElement('div');
+                meaningCard.className = 'word-tag matching-card';
+                meaningCard.textContent = wordData.meaning;
+                meaningCard.dataset.type = 'meaning';
+                meaningCard.dataset.match = wordData.word;
+                meaningCard.dataset.color = colorClass;
+                
+                matchingCards.appendChild(wordCard);
+                matchingCards.appendChild(meaningCard);
+            });
+            
+            // 随机排序卡片
+            for (let i = matchingCards.children.length; i >= 0; i--) {
+                matchingCards.appendChild(matchingCards.children[Math.random() * i | 0]);
+            }
+            
+            // 添加配对卡片点击事件
+            setupMatchingCards();
+        }
+        
+        // 设置配对卡片交互
+        function setupMatchingCards() {
+            let firstCard = null;
+            let secondCard = null;
+            let lockBoard = false;
+            let matchedPairs = 0;
+            
+            document.querySelectorAll('.matching-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    if (lockBoard || this === firstCard || this.classList.contains('matched')) {
+                        return;
+                    }
+                    
+                    this.classList.add('selected');
+                    
+                    if (!firstCard) {
+                        firstCard = this;
+                        return;
+                    }
+                    
+                    secondCard = this;
+                    lockBoard = true;
+                    
+                    // 检查是否匹配
+                    if (firstCard.dataset.match === secondCard.dataset.match) {
+                        // 匹配成功 - 应用配对颜色
+                        const colorClass = firstCard.dataset.color;
+                        firstCard.classList.add('matched', colorClass);
+                        secondCard.classList.add('matched', colorClass);
+                        firstCard.classList.remove('selected');
+                        secondCard.classList.remove('selected');
+                        
+                        matchedPairs++;
+                        document.getElementById('matchedCount').textContent = matchedPairs;
+                        
+                        resetBoard();
+                    } else {
+                        // 不匹配
+                        setTimeout(() => {
+                            firstCard.classList.remove('selected');
+                            secondCard.classList.remove('selected');
+                            resetBoard();
+                        }, 1000);
+                    }
+                });
+            });
+            
+            function resetBoard() {
+                [firstCard, secondCard, lockBoard] = [null, null, false];
+            }
+            
+            // 重置按钮
+            document.getElementById('resetMatchingBtn').addEventListener('click', function() {
+                document.querySelectorAll('.matching-card').forEach(card => {
+                    card.classList.remove('selected', 'matched', 'pair-red', 'pair-blue', 'pair-green', 'pair-pink');
+                });
+                matchedPairs = 0;
+                document.getElementById('matchedCount').textContent = matchedPairs;
+                resetBoard();
+            });
+        }
+        
+        // 更新密码破译选项
+        function updateDecodingOptions(chapter) {
+            // 清空当前解码单词数组
+            currentDecodingWords = [];
+            
+            // 选择5个单词作为密码破译的目标
+            // 优先选择配对室未使用的单词
+            const totalWords = chapter.words.length;
+            const wordsUsedInMatching = Math.ceil(totalWords * 0.8);
+            const unusedWords = chapter.words.slice(wordsUsedInMatching);
+            
+            // 从剩余单词中选择，如果不够则从已用单词中选择
+            let targetWords = [];
+            if (unusedWords.length >= 5) {
+                targetWords = unusedWords.slice(0, 5);
+            } else {
+                targetWords = unusedWords.concat(chapter.words.slice(0, 5 - unusedWords.length));
+            }
+            
+            // 随机排序目标单词
+            for (let i = targetWords.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [targetWords[i], targetWords[j]] = [targetWords[j], targetWords[i]];
+            }
+            
+            currentDecodingWords = targetWords;
+            
+            // 清空密码破译区域
+            const decodingArea = document.getElementById('decodingArea');
+            decodingArea.innerHTML = '';
+            
+            // 更新每个密码破译题目（每个题目3个选项）
+            for (let i = 0; i < 5; i++) {
+                if (i < targetWords.length) {
+                    updateDecodingQuestion(i + 1, targetWords[i], chapter);
+                }
+            }
+        }
+        
+        // 更新单个密码破译题目
+        function updateDecodingQuestion(questionNum, targetWord, chapter) {
+            if (!targetWord) return;
+            
+            const decodingArea = document.getElementById('decodingArea');
+            
+            // 创建题目容器
+            const taskDiv = document.createElement('div');
+            taskDiv.className = 'task';
+            
+            // 显示乱码
+            const scrambled = scrambleWord(targetWord.word);
+            
+            taskDiv.innerHTML = `
+                <div class="task-title"><i class="fas fa-lock"></i> 密码${questionNum}：字母重组</div>
+                <p class="task-description">线索：${targetWord.meaning}</p>
+                <p>乱码：<strong id="scrambledWord${questionNum}">${scrambled}</strong> → 重组为：</p>
+                <div class="word-list" id="decodingOptions${questionNum}">
+                    <!-- 选项将通过JavaScript动态生成 -->
+                </div>
+            `;
+            
+            decodingArea.appendChild(taskDiv);
+            
+            // 清空选项
+            const decodingOptions = document.getElementById(`decodingOptions${questionNum}`);
+            decodingOptions.innerHTML = '';
+            
+            // 正确选项
+            const correctOption = document.createElement('div');
+            correctOption.className = 'option';
+            correctOption.textContent = targetWord.word;
+            correctOption.dataset.question = questionNum;
+            correctOption.dataset.correct = 'true';
+            
+            correctOption.addEventListener('click', function() {
+                // 移除本题目其他选项的选择状态
+                const allOptions = document.querySelectorAll(`#decodingOptions${questionNum} .option`);
+                allOptions.forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                decodingAnswers[chapter.id][`code${questionNum}`] = targetWord.word;
+            });
+            
+            decodingOptions.appendChild(correctOption);
+            
+            // 生成2个干扰选项 - 与原单词相关的单词
+            const distractors = generateRelatedWords(targetWord.word, 2);
+            distractors.forEach(word => {
+                const option = document.createElement('div');
+                option.className = 'option';
+                option.textContent = word;
+                option.dataset.question = questionNum;
+                option.dataset.correct = 'false';
+                
+                option.addEventListener('click', function() {
+                    // 移除本题目其他选项的选择状态
+                    const allOptions = document.querySelectorAll(`#decodingOptions${questionNum} .option`);
+                    allOptions.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                    decodingAnswers[chapter.id][`code${questionNum}`] = word;
+                });
+                
+                decodingOptions.appendChild(option);
+            });
+            
+            // 随机排序选项（总共3个选项）
+            for (let i = decodingOptions.children.length; i >= 0; i--) {
+                decodingOptions.appendChild(decodingOptions.children[Math.random() * i | 0]);
+            }
+        }
+        
+        // 生成乱码单词
+        function scrambleWord(word) {
+            const letters = word.split('');
+            for (let i = letters.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [letters[i], letters[j]] = [letters[j], letters[i]];
+            }
+            return letters.join(' ').toUpperCase();
+        }
+        
+        // 生成与原单词相关的干扰词
+        function generateRelatedWords(word, count = 2) {
+            const relatedWords = [];
+            const wordLength = word.length;
+            
+            // 方法1: 移除一个字母
+            if (wordLength > 3 && relatedWords.length < count) {
+                const removeIndex = Math.floor(Math.random() * wordLength);
+                const removed = word.substring(0, removeIndex) + word.substring(removeIndex + 1);
+                if (!relatedWords.includes(removed)) relatedWords.push(removed);
+            }
+            
+            // 方法2: 交换两个相邻字母
+            if (wordLength > 2 && relatedWords.length < count) {
+                const swapIndex = Math.floor(Math.random() * (wordLength - 1));
+                const swapped = word.split('');
+                [swapped[swapIndex], swapped[swapIndex + 1]] = [swapped[swapIndex + 1], swapped[swapIndex]];
+                const swappedWord = swapped.join('');
+                if (!relatedWords.includes(swappedWord)) relatedWords.push(swappedWord);
+            }
+            
+            return relatedWords.slice(0, count);
+        }
+        
+        // 更新挑战选项
+        function updateChallengeOptions(chapter) {
+            const challengeOptions = document.getElementById('challengeOptions');
+            challengeOptions.innerHTML = '';
+            
+            // 随机选择一个单词作为挑战
+            const randomIndex = Math.floor(Math.random() * chapter.words.length);
+            const challengeWord = chapter.words[randomIndex];
+            
+            // 更新挑战单词显示
+            document.getElementById('challengeWord').textContent = challengeWord.word;
+            document.getElementById('challengePhonetic').textContent = challengeWord.phonetic;
+            
+            // 正确选项
+            const correctOption = document.createElement('div');
+            correctOption.className = 'option';
+            correctOption.textContent = challengeWord.meaning;
+            correctOption.dataset.correct = 'true';
+            
+            correctOption.addEventListener('click', function() {
+                // 移除其他选项的选择状态
+                document.querySelectorAll('#challengeOptions .option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+            });
+            
+            challengeOptions.appendChild(correctOption);
+            
+            // 干扰选项
+            const distractors = [
+                '高兴的，愉快的',
+                '快速的，迅速的',
+                '重要的，重大的',
+                '美丽的，漂亮的'
+            ];
+            
+            // 随机选择3个干扰选项
+            const shuffledDistractors = distractors.sort(() => 0.5 - Math.random()).slice(0, 3);
+            
+            shuffledDistractors.forEach(meaning => {
+                const option = document.createElement('div');
+                option.className = 'option';
+                option.textContent = meaning;
+                option.dataset.correct = 'false';
+                
+                option.addEventListener('click', function() {
+                    // 移除其他选项的选择状态
+                    document.querySelectorAll('#challengeOptions .option').forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                    this.classList.add('selected');
+                });
+                
+                challengeOptions.appendChild(option);
+            });
+            
+            // 随机排序选项
+            for (let i = challengeOptions.children.length; i >= 0; i--) {
+                challengeOptions.appendChild(challengeOptions.children[Math.random() * i | 0]);
+            }
+        }
+        
+        // 设置标签页切换
+        function setupTabSwitching() {
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.dataset.tab;
+                    
+                    // 移除所有标签的激活状态和选中状态
+                    tabs.forEach(t => {
+                        t.classList.remove('active');
+                        t.classList.remove('selected');
+                    });
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // 激活当前标签
+                    this.classList.add('active');
+                    this.classList.add('selected'); // 添加点击后的黄色效果
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // 2秒后移除黄色效果
+                    setTimeout(() => {
+                        this.classList.remove('selected');
+                    }, 2000);
+                });
+            });
+        }
+        
+        // 设置游戏交互
+        function setupGameInteractions() {
+            // 记忆测试提交按钮
+            document.getElementById('checkMemoryBtn').addEventListener('click', function() {
+                const selectedTags = document.querySelectorAll('#memoryTestOptions .word-tag.selected');
+                let correctCount = 0;
+                let totalCorrect = 0;
+                
+                // 计算总正确选项数
+                document.querySelectorAll('#memoryTestOptions .word-tag[data-correct="true"]').forEach(() => {
+                    totalCorrect++;
+                });
+                
+                selectedTags.forEach(tag => {
+                    if (tag.dataset.correct === 'true') {
+                        correctCount++;
+                    }
+                });
+                
+                if (selectedTags.length === 0) {
+                    showResultModal('请至少选择一个单词！', false);
+                } else if (correctCount === totalCorrect && selectedTags.length === totalCorrect) {
+                    showResultModal('完美！你正确识别了所有案发现场单词！', true);
+                    taskCompletion.investigation = true;
+                    checkChapterCompletion();
+                } else {
+                    showResultModal(`你选择了 ${selectedTags.length} 个单词，其中 ${correctCount} 个是正确的。正确答案应有 ${totalCorrect} 个。`, false);
+                }
+            });
+            
+            // 句子填空提交按钮
+            document.getElementById('checkSentenceBtn').addEventListener('click', function() {
+                const chapterId = currentChapter.id;
+                const currentAnswers = sentenceAnswers[chapterId];
+                
+                // 检查所有空白是否都已填写
+                const blanks = Object.keys(currentAnswers);
+                const allFilled = blanks.every(blankId => currentAnswers[blankId]);
+                
+                if (!allFilled) {
+                    showResultModal('请为所有空白处选择单词！', false);
+                    return;
+                }
+                
+                // 获取当前章节的句子
+                const chapter = chaptersData.find(c => c.id === chapterId);
+                const sentences = chapter.sentences || [
+                    { text: 'The ___ was missing.', answer: chapter.words[0]?.word || 'word1' },
+                    { text: 'They found a ___ clue.', answer: chapter.words[1]?.word || 'word2' },
+                    { text: 'The ___ was mysterious.', answer: chapter.words[2]?.word || 'word3' }
+                ];
+                
+                // 检查答案
+                let correctCount = 0;
+                let wrongWords = [];
+                
+                sentences.forEach((sentence, index) => {
+                    const blankId = `blank${index + 1}`;
+                    const userAnswer = currentAnswers[blankId];
+                    const correctAnswer = sentence.answer;
+                    
+                    if (userAnswer.toLowerCase() === correctAnswer.toLowerCase()) {
+                        correctCount++;
+                    } else {
+                        wrongWords.push(userAnswer);
+                        // 记录错误的单词
+                        gameState.wrongWords.add(userAnswer);
+                    }
+                });
+                
+                if (correctCount === sentences.length) {
+                    showResultModal('完美！你正确还原了所有证人证词！', true);
+                    taskCompletion.investigation = true;
+                    checkChapterCompletion();
+                } else {
+                    showResultModal(`你答对了 ${correctCount}/${sentences.length} 个填空。错误的单词: ${wrongWords.join(', ')}`, false);
+                    
+                    // 重新加载配对卡片，确保包含错误的单词
+                    updateMatchingCards(currentChapter);
+                }
+            });
+            
+            // 配对室提交按钮
+            document.getElementById('submitMatchingBtn').addEventListener('click', function() {
+                const totalPairs = parseInt(document.getElementById('totalPairs').textContent);
+                const matchedPairs = parseInt(document.getElementById('matchedCount').textContent);
+                
+                if (matchedPairs === totalPairs) {
+                    showResultModal(`完美！你成功配对了所有 ${totalPairs} 对证据！`, true);
+                    taskCompletion.matching = true;
+                    checkChapterCompletion();
+                } else {
+                    showResultModal(`你已配对 ${matchedPairs}/${totalPairs} 对证据。请继续努力！`, false);
+                }
+            });
+            
+            // 密码破译提交按钮
+            document.getElementById('checkDecodingBtn').addEventListener('click', function() {
+                const chapterId = currentChapter.id;
+                const currentAnswers = decodingAnswers[chapterId];
+                
+                // 检查是否所有密码都已选择
+                let allSelected = true;
+                for (let i = 1; i <= 5; i++) {
+                    if (!currentAnswers[`code${i}`]) {
+                        allSelected = false;
+                        break;
+                    }
+                }
+                
+                if (!allSelected) {
+                    showResultModal('请为所有密码选择答案！', false);
+                    return;
+                }
+                
+                // 检查答案
+                let correctCount = 0;
+                for (let i = 1; i <= 5; i++) {
+                    const userAnswer = currentAnswers[`code${i}`];
+                    const correctAnswer = currentDecodingWords[i-1] ? currentDecodingWords[i-1].word : '';
+                    
+                    if (userAnswer === correctAnswer) {
+                        correctCount++;
+                    }
+                }
+                
+                if (correctCount === 5) {
+                    showResultModal('完美！你成功破译了所有密码！', true);
+                    taskCompletion.decoding = true;
+                    checkChapterCompletion();
+                } else {
+                    showResultModal(`你答对了 ${correctCount}/5 个密码。请继续努力！`, false);
+                }
+            });
+            
+            // 播放发音按钮
+            document.getElementById('playSoundBtn').addEventListener('click', function() {
+                const word = document.getElementById('challengeWord').textContent;
+                
+                // 使用Web Speech API播放单词发音
+                if ('speechSynthesis' in window) {
+                    const utterance = new SpeechSynthesisUtterance(word);
+                    utterance.lang = 'en-US';
+                    utterance.rate = 0.8;
+                    speechSynthesis.speak(utterance);
+                    
+                    // 添加点击效果
+                    this.classList.add('clicked');
+                    setTimeout(() => {
+                        this.classList.remove('clicked');
+                    }, 500);
+                } else {
+                    alert('您的浏览器不支持语音合成功能，请尝试使用Chrome或Edge浏览器。');
+                }
+            });
+            
+            // 下一题按钮
+            document.getElementById('nextChallengeBtn').addEventListener('click', function() {
+                // 检查是否有选择
+                const selectedOption = document.querySelector('#challengeOptions .option.selected');
+                
+                if (!selectedOption) {
+                    showResultModal('请选择一个答案！', false);
+                    return;
+                }
+                
+                // 显示结果
+                if (selectedOption.dataset.correct === 'true') {
+                    showResultModal('回答正确！侦探技能+10', true);
+                    taskCompletion.challenge = true;
+                    checkChapterCompletion();
+                } else {
+                    showResultModal('回答错误。正确答案是：' + document.querySelector('#challengeOptions .option[data-correct="true"]').textContent, false);
+                }
+                
+                // 更新挑战题目
+                updateChallengeOptions(currentChapter);
+            });
+            
+            // 结果弹窗关闭按钮
+            document.getElementById('closeResultBtn').addEventListener('click', function() {
+                closeResultModal();
+            });
+            
+            // 转盘开始按钮
+            document.getElementById('spinWheelBtn').addEventListener('click', function() {
+                if (!wheelSpinning) {
+                    startWheelSpin();
+                    this.textContent = '停止旋转';
+                } else {
+                    stopWheelSpin();
+                    this.textContent = '开始旋转';
+                }
+                wheelSpinning = !wheelSpinning;
+            });
+            
+            // 转盘结果关闭按钮
+            document.getElementById('closeWheelBtn').addEventListener('click', function() {
+                closeWheelModal();
+            });
+            
+            // 启动转盘按钮（侦探技能大赛页面）
+            document.getElementById('wheelLaunchBtn2').addEventListener('click', function() {
+                showWheelModal();
+            });
+            
+            // 启动转盘按钮（闯关完成页面）
+            document.getElementById('wheelLaunchBtn').addEventListener('click', function() {
+                showWheelModal();
+            });
+        }
+        
+        // 显示结果弹窗
+        function showResultModal(message, isPerfect) {
+            const modal = document.getElementById('resultModal');
+            const title = document.getElementById('resultTitle');
+            const messageEl = document.getElementById('resultMessage');
+            
+            if (isPerfect) {
+                // 随机选择一个奖励语
+                const randomPraise = praiseMessages[Math.floor(Math.random() * praiseMessages.length)];
+                title.textContent = randomPraise;
+                title.classList.add('result-perfect');
+                
+                // 播放音效
+                playSoundEffect('success');
+            } else {
+                title.textContent = '提示';
+                title.classList.remove('result-perfect');
+                
+                // 播放音效
+                playSoundEffect('notice');
+            }
+            
+            messageEl.textContent = message;
+            modal.style.display = 'flex';
+            
+            // 3秒后自动关闭
+            setTimeout(() => {
+                closeResultModal();
+            }, 3000);
+        }
+        
+        // 关闭结果弹窗
+        function closeResultModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+        
+        // 播放音效
+        function playSoundEffect(type) {
+            // 创建音频上下文
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            if (type === 'success') {
+                // 成功音效
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // C5
+                oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1); // E5
+                oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2); // G5
+                
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.5);
+            } else if (type === 'notice') {
+                // 提示音效
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(392.00, audioContext.currentTime); // G4
+                oscillator.frequency.setValueAtTime(349.23, audioContext.currentTime + 0.1); // F4
+                
+                gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.3);
+            }
+        }
+        
+        // 检查章节完成状态
+        function checkChapterCompletion() {
+            // 检查所有任务是否完成
+            let allTasksCompleted = true;
+            for (let task in taskCompletion) {
+                if (!taskCompletion[task]) {
+                    allTasksCompleted = false;
+                    break;
+                }
+            }
+            
+            if (allTasksCompleted) {
+                // 标记章节为完成
+                currentChapter.completed = true;
+                
+                // 检查是否一次性全对
+                const isFirstTryPerfect = checkFirstTryPerfect();
+                
+                // 更新章节显示
+                renderChaptersList();
+                
+                // 更新进度
+                updateProgress();
+                
+                if (isFirstTryPerfect) {
+                    showResultModal('完美！你一次性完成了本章节的所有任务！', true);
+                } else {
+                    showResultModal('恭喜！你完成了本章节的所有任务！', true);
+                }
+            }
+        }
+        
+        // 检查是否一次性全对
+        function checkFirstTryPerfect() {
+            // 检查当前章节是否第一次尝试就全对
+            // 这里简化处理：如果当前章节的所有任务都完成了，且之前没有标记为完成，则认为是第一次尝试就全对
+            if (!gameState.chapterPerfect[currentChapter.id]) {
+                gameState.chapterPerfect[currentChapter.id] = true;
+                return true;
+            }
+            return false;
+        }
+        
+        // 更新进度
+        function updateProgress() {
+            const completedCount = chaptersData.filter(chapter => chapter.completed).length;
+            const totalCount = chaptersData.length;
+            const progressPercentage = Math.round((completedCount / totalCount) * 100);
+            
+            document.getElementById('progressValue').textContent = `${progressPercentage}%`;
+            document.getElementById('progressFill').style.width = `${progressPercentage}%`;
+            
+            // 更新积分
+            gameState.points += 50;
+            document.getElementById('pointsValue').textContent = gameState.points.toLocaleString();
+            
+            // 更新统计
+            document.getElementById('completedCases').textContent = completedCount;
+            
+            // 更新总单词数
+            let totalWordsLearned = 0;
+            chaptersData.forEach(chapter => {
+                if (chapter.completed) {
+                    totalWordsLearned += chapter.words.length;
+                }
+            });
+            document.getElementById('totalWords').textContent = totalWordsLearned;
+            
+            // 更新等级
+            if (completedCount >= 5) {
+                document.getElementById('rankBadge').textContent = '中级侦探';
+            }
+            if (completedCount >= 15) {
+                document.getElementById('rankBadge').textContent = '高级侦探';
+            }
+            if (completedCount >= 25) {
+                document.getElementById('rankBadge').textContent = '神探';
+            }
+            
+            // 检查是否所有章节都完成了
+            const allChaptersCompleted = chaptersData.every(chapter => chapter.completed);
+            if (allChaptersCompleted && !gameState.allChaptersCompleted) {
+                gameState.allChaptersCompleted = true;
+                document.getElementById('completionButton').style.display = 'block';
+                showResultModal('恭喜！你已完成所有案件调查！现在可以开始幸运大转盘了！', true);
+            }
+        }
+        
+        // 更新统计信息
+        function updateStats() {
+            // 更新统计信息
+            document.getElementById('totalWords').textContent = currentChapter.words.length;
+        }
+        
+        // 重置游戏状态
+        function resetGameStates() {
+            // 重置记忆测试选择
+            document.querySelectorAll('#memoryTestOptions .word-tag').forEach(tag => {
+                tag.classList.remove('selected');
+            });
+            
+            // 重置句子填空
+            document.querySelectorAll('.blank').forEach(blank => {
+                blank.textContent = '';
+            });
+            document.querySelectorAll('#sentenceOptions .option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 重置密码破译
+            for (let i = 1; i <= 5; i++) {
+                const options = document.querySelectorAll(`#decodingOptions${i} .option`);
+                if (options.length > 0) {
+                    options.forEach(opt => {
+                        opt.classList.remove('selected');
+                    });
+                }
+            }
+            
+            // 重置挑战
+            document.querySelectorAll('#challengeOptions .option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // 重置单词卡片的点击效果
+            document.querySelectorAll('.word-card').forEach(card => {
+                card.classList.remove('clicked');
+            });
+        }
+        
+        // 绘制幸运转盘
+        function drawWheel() {
+            const canvas = document.getElementById('wheelCanvas');
+            const ctx = canvas.getContext('2d');
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = Math.min(centerX, centerY) - 20;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 绘制转盘
+            const sliceAngle = (2 * Math.PI) / wheelPrizes.length;
+            
+            for (let i = 0; i < wheelPrizes.length; i++) {
+                const startAngle = wheelAngle + i * sliceAngle;
+                const endAngle = wheelAngle + (i + 1) * sliceAngle;
+                
+                // 绘制扇形
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                
+                // 设置颜色
+                ctx.fillStyle = wheelColors[i];
+                ctx.fill();
+                
+                // 绘制边框
+                ctx.strokeStyle = '#333';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                
+                // 绘制文字
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + sliceAngle / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#333';
+                ctx.font = 'bold 16px Arial';
+                
+                // 调整文字位置
+                ctx.fillText(wheelPrizes[i], radius - 20, 5);
+                ctx.restore();
+            }
+            
+            // 绘制中心圆
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 30, 0, 2 * Math.PI);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+        
+        // 开始转盘旋转
+        function startWheelSpin() {
+            // 随机初始速度：1.5-2.5圈/秒
+            wheelSpeed = (1.5 + Math.random() * 1) * Math.PI;
+            spinWheel();
+        }
+        
+        // 旋转转盘
+        function spinWheel() {
+            wheelAngle += wheelSpeed * 0.016; // 假设60fps，每帧时间约为0.016秒
+            
+            // 逐渐减速
+            wheelSpeed *= 0.98;
+            
+            // 绘制转盘
+            drawWheel();
+            
+            // 如果速度很慢，自动停止
+            if (wheelSpeed > 0.01) {
+                wheelAnimationId = requestAnimationFrame(spinWheel);
+            } else {
+                wheelSpinning = false;
+                document.getElementById('spinWheelBtn').textContent = '开始旋转';
+                // 确定结果
+                determineWheelResult();
+            }
+        }
+        
+        // 停止转盘旋转
+        function stopWheelSpin() {
+            // 立即减速
+            wheelSpeed *= 0.5;
+        }
+        
+        // 确定转盘结果
+        function determineWheelResult() {
+            // 计算最终角度对应的奖品索引
+            const normalizedAngle = wheelAngle % (2 * Math.PI);
+            const sliceAngle = (2 * Math.PI) / wheelPrizes.length;
+            selectedPrizeIndex = Math.floor((2 * Math.PI - normalizedAngle) / sliceAngle) % wheelPrizes.length;
+            
+            // 显示结果
+            document.getElementById('wheelResultText').textContent = wheelPrizes[selectedPrizeIndex];
+            document.getElementById('wheelResult').style.display = 'flex';
+        }
+        
+        // 显示幸运转盘
+        function showWheelModal() {
+            document.getElementById('wheelModal').style.display = 'flex';
+        }
+        
+        // 关闭幸运转盘
+        function closeWheelModal() {
+            document.getElementById('wheelModal').style.display = 'none';
+            document.getElementById('wheelResult').style.display = 'none';
+            
+            // 重置转盘
+            wheelAngle = 0;
+            wheelSpeed = 0;
+            wheelSpinning = false;
+            selectedPrizeIndex = -1;
+            document.getElementById('spinWheelBtn').textContent = '开始旋转';
+            
+            // 重新绘制转盘
+            drawWheel();
+        }
+        
+        // 点击页面其他地方关闭弹窗
+        document.addEventListener('click', function(event) {
+            const resultModal = document.getElementById('resultModal');
+            if (event.target === resultModal) {
+                closeResultModal();
+            }
+            
+            const wheelModal = document.getElementById('wheelModal');
+            if (event.target === wheelModal) {
+                closeWheelModal();
+            }
+        });
+    </script>
+</body>
+</html>
